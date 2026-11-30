@@ -54,6 +54,9 @@ function displayOrder(order, restaurant) {
     document.getElementById("restaurant-name").textContent =
         restaurant ? restaurant.name : "Restaurant unavailable";
 
+    document.getElementById("order-status-label").textContent =
+        `Status: ${formatStatus(order.status)}`;
+
     items.replaceChildren();
 
     for (const item of order.items) {
@@ -87,6 +90,19 @@ function formatPrice(price) {
         style: "currency",
         currency: "CAD"
     });
+}
+
+
+// helper to format labels so that in_progress looks like In Progress
+const STATUS_LABELS = {
+    processing: "Processing",
+    in_progress: "In Progress",
+    out_for_delivery: "Out for Delivery",
+    received: "Received",
+    cancelled: "Cancelled",
+};
+function formatStatus(status) {
+    return STATUS_LABELS[status] || status;
 }
 
 
