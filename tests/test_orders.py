@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from app.main import app
 from app.schemas.cart import Cart, CartItem
+from app.schemas.order import OrderStatus
 from app.repositories import order_repo, cart_repo, customer_repository
 from app.services import checkout_service, cart_service, restaurant_services, order_service
 
@@ -99,3 +100,42 @@ def test_failed_checkout_preserves_cart(setup, monkeypatch):
     cart = cart_service.get_cart(1)
     assert cart.items[0].name == "Burger"
     assert cart.items[0].quantity == 2
+
+
+# order status tests
+def test_new_order_saved_as_processing(setup):
+    cart_service.add_item_to_cart(1, uuid4(), "Burger", 2)
+
+    response = client.post("/customers/1/orders")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == OrderStatus.processing
+    saved = json.loads(setup.read_text())
+    assert saved[0]["status"] == OrderStatus.processing
+    assert saved[0]["status"] in OrderStatus.all_order_status
+
+
+def test_history_and_details_include_status(setup):
+    cart_service.add_item_to_cart(1, uuid4(), "Burger", 2)
+
+    order_id = client.post("/customers/1/orders").json()["id"]
+    history = client.get("/customers/1/orders")
+    details = client.get(f"/customers/1/orders/{order_id}")
+
+    assert history.json()[0]["status"] == OrderStatus.processing
+    assert details.json()["status"] == OrderStatus.processing
+
+
+def test_old_order_without_status_loads_as_processing(setup):
+    setup.write_text(json.dumps([{
+        "id": 1, "customer_id": 1, "restaurant_id": str(uuid4()),
+        "items": [{"name": "Burger", "price": 10.0, "quantity": 1}],
+        "subtotal": 10.0, "tax": 1.2, "total": 11.2, "transaction_id": "abc", "created_at": "2026-01-01T12:00:00"
+    }]))
+
+    response = client.get("/customers/1/orders/1")
+    assert response.status_code == 200
+    assert response.json()["status"] == OrderStatus.processing
+
+    history = client.get("/customers/1/orders")
+    assert history.json()[0]["status"] == OrderStatus.processing
