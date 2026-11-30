@@ -6,6 +6,15 @@ from pydantic import BaseModel, Field
 
 from app.schemas.cart import CartItem
 
+# Order status values
+class OrderStatus:
+    processing = "processing"
+    in_progress = "in_progress"
+    out_for_delivery = "out_for_delivery"
+    received = "received"
+    cancelled = "cancelled"
+    all_order_status = [processing, in_progress, out_for_delivery, received, cancelled]
+
 
 # Order creation request
 class OrderCreate(BaseModel):
@@ -23,6 +32,7 @@ class Order(BaseModel):
     total: float
     transaction_id: str
     created_at: datetime = Field(default_factory=datetime.now)
+    status: str = OrderStatus.processing
 
 
 # Order response
@@ -36,3 +46,4 @@ class OrderResponse(BaseModel):
     total: float
     transaction_id: str
     created_at: datetime
+    status: str

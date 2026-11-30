@@ -3,7 +3,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from app.repositories import order_repo
-from app.schemas.order import Order
+from app.schemas.order import Order, OrderStatus
 from app.services import checkout_service, cart_service
 
 
@@ -23,7 +23,8 @@ def create_order(customer_id: int):
         subtotal=cart.subtotal,
         tax=cart.tax,
         total=cart.total,
-        transaction_id=str(uuid4())
+        transaction_id=str(uuid4()),
+        status=OrderStatus.processing
     )
 
 
