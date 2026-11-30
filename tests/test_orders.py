@@ -136,3 +136,6 @@ def test_old_order_without_status_loads_as_processing(setup):
     response = client.get("/customers/1/orders/1")
     assert response.status_code == 200
     assert response.json()["status"] == OrderStatus.processing
+
+    history = client.get("/customers/1/orders")
+    assert history.json()[0]["status"] == OrderStatus.processing
