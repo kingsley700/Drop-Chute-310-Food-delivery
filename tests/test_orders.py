@@ -25,9 +25,9 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(order_repo, "filep", str(orders))
     monkeypatch.setattr(cart_repo, "filep", str(carts))
     monkeypatch.setattr(customer_repository, "get_customer_by_id",
-                        lambda id: SimpleNamespace(id=id, is_active=True))
+                        lambda id: SimpleNamespace(id=id, is_active=True, delivery_address="123 Test St"))
     monkeypatch.setattr(restaurant_services, "get_restaurant_by_id",
-                        lambda id: {"items": [{"name": "Burger", "price": 10.0, "available": True}]})
+                        lambda id: {"name": "Burger Shop", "items": [{"name": "Burger", "price": 10.0, "available": True}]})
 
     return orders
 

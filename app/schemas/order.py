@@ -33,6 +33,9 @@ class Order(BaseModel):
     transaction_id: str
     created_at: datetime = Field(default_factory=datetime.now)
     status: str = OrderStatus.processing
+    # snapshot taken at checkout, so changes to restaurant or cust dont rewrite order.
+    restaurant_name: str | None = None
+    delivery_address: str | None = None
 
 
 # Order response
@@ -47,3 +50,5 @@ class OrderResponse(BaseModel):
     transaction_id: str
     created_at: datetime
     status: str
+    restaurant_name: str | None = None
+    delivery_address: str | None = None

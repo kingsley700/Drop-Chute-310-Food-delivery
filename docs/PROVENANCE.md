@@ -199,3 +199,12 @@ Entry 17
 - Validation: ai did not write the code
 - PR: #197
 
+Entry 19
+- Student: Teppei Onishi
+- Artifact: app/schemas/order.py, app/services/order_service.py, tests/test_orders.py, tests/test_order_history_integrity.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to save restaurant name and delivery address on orders at checkout, and create tests that check that past orders stay unchanged when data is changed later.
+- Influence: Gave code on order fields, checkout change, and tests to cover renamed or deleted restaurants, changed addresses, changed menu items, and old orders missing the saved fields.
+- Validation: Ran full test suite and everything passed. 
+- PR: #244
