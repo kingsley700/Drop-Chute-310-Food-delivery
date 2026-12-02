@@ -217,4 +217,4 @@ Entry 20
 - Purpose: Used it to show the restaurant name and delivery address saved on each order on the order history and order details pages.
 - Influence: Gave code to show the saved name and address, falling back to the current restaurant name and "Not recorded" for old orders without them.
 - Validation: Tested the pages in the browser with the API docs
-- PR: #
+- PR: #248
