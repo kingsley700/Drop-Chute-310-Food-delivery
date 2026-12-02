@@ -2,9 +2,9 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.repositories import order_repo
+from app.repositories import order_repo, customer_repository
 from app.schemas.order import Order, OrderStatus
-from app.services import checkout_service, cart_service
+from app.services import checkout_service, cart_service, restaurant_services
 
 
 
@@ -15,6 +15,9 @@ def create_order(customer_id: int):
     if cart is None:
         raise HTTPException(400, "Unable to create order")
 
+    customer = customer_repository.get_customer_by_id(customer_id)
+    restaurant = restaurant_services.get_restaurant_by_id(cart.restaurant_id)
+
     order = Order(
         id=0,
         customer_id=cart.customer_id,
@@ -24,7 +27,9 @@ def create_order(customer_id: int):
         tax=cart.tax,
         total=cart.total,
         transaction_id=str(uuid4()),
-        status=OrderStatus.processing
+        status=OrderStatus.processing,
+        restaurant_name=restaurant["name"],
+        delivery_address=customer.delivery_address
     )
 
 
