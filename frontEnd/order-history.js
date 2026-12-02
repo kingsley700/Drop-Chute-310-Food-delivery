@@ -73,6 +73,9 @@ function displayOrders(orders, restaurants) {
         const total = document.createElement("p");
         total.textContent = `Total: ${formatPrice(order.total)}`;
 
+        const orderStatus = document.createElement("p");
+        orderStatus.textContent = `Status: ${formatStatus(order.status)}`;
+
         const button = document.createElement("button");
         button.textContent = "View Details";
         button.addEventListener("click", () => {
@@ -83,6 +86,7 @@ function displayOrders(orders, restaurants) {
         section.appendChild(restaurantName);
         section.appendChild(date);
         section.appendChild(total);
+        section.appendChild(orderStatus);
         section.appendChild(button);
 
         history.appendChild(section);
@@ -96,6 +100,19 @@ function formatPrice(price) {
         style: "currency",
         currency: "CAD"
     });
+}
+
+
+// helper to format labels so that in_progress looks like In Progress
+const STATUS_LABELS = {
+    processing: "Processing",
+    in_progress: "In Progress",
+    out_for_delivery: "Out for Delivery",
+    received: "Received",
+    cancelled: "Cancelled",
+};
+function formatStatus(status) {
+    return STATUS_LABELS[status] || status;
 }
 
 
