@@ -51,8 +51,13 @@ async function loadOrder() {
 function displayOrder(order, restaurant) {
     status.textContent = "Order loaded successfully.";
 
+    //use name saved on order, old orders without name fall back to current restaurant
     document.getElementById("restaurant-name").textContent =
-        restaurant ? restaurant.name : "Restaurant unavailable";
+        order.restaurant_name || (restaurant ? restaurant.name : "Restaurant unavailable");
+
+    //use address saved on order, old orders without address show 'not recorded'
+    document.getElementById("order-address").textContent =
+        `Delivery address: ${order.delivery_address || "Not recorded"}`;
 
     document.getElementById("order-status-label").textContent =
         `Status: ${formatStatus(order.status)}`;

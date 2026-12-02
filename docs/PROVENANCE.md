@@ -208,3 +208,13 @@ Entry 19
 - Influence: Gave code on order fields, checkout change, and tests to cover renamed or deleted restaurants, changed addresses, changed menu items, and old orders missing the saved fields.
 - Validation: Ran full test suite and everything passed. 
 - PR: #247
+
+Entry 20
+- Student: Teppei Onishi
+- Artifact: frontEnd/order-details.html, frontEnd/order-details.js, frontEnd/order-history.js
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to show the restaurant name and delivery address saved on each order on the order history and order details pages.
+- Influence: Gave code to show the saved name and address, falling back to the current restaurant name and "Not recorded" for old orders without them.
+- Validation: Tested the pages in the browser with the API docs
+- PR: #

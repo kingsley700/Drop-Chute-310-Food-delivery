@@ -61,10 +61,10 @@ function displayOrders(orders, restaurants) {
         const title = document.createElement("h2");
         title.textContent = `Order #${order.id}`;
 
+        //use name saved on order; old orders without names fall back to current restaurant
         const restaurantName = document.createElement("p");
-        restaurantName.textContent = restaurant
-            ? restaurant.name
-            : "Restaurant unavailable";
+        restaurantName.textContent = order.restaurant_name
+            || (restaurant ? restaurant.name : "Restaurant unavailable");
 
         const date = document.createElement("p");
         date.textContent =
