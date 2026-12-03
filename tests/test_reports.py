@@ -38,32 +38,40 @@ SAMPLE_ORDERS = [
 ]
 
 
+COMPLETED_STATUSES = ("received", "cancelled")
+
+
 @pytest.fixture
 def orders_file(tmp_path, monkeypatch):
     customers = tmp_path / "customers.json"
     restaurants = tmp_path / "restaurants.json"
-    orders = tmp_path / "orders.json"
+    current = tmp_path / "current_orders.json"
+    completed = tmp_path / "completed_orders.json"
     customers.write_text("[]", encoding="utf-8")
     restaurants.write_text(json.dumps([
         {"id": PIZZA, "name": "Pizza Place", "cuisine": "Italian", "items": [], "owner_id": 1}
     ]), encoding="utf-8")
-    orders.write_text(json.dumps(SAMPLE_ORDERS), encoding="utf-8")
 
     monkeypatch.setattr(customer_repository, "filep", str(customers))
     monkeypatch.setattr(restaurant_repository, "filep", str(restaurants))
-    monkeypatch.setattr(order_repo, "filep", str(orders))
-    monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
+    monkeypatch.setattr(order_repo, "current_filep", str(current))
+    monkeypatch.setattr(order_repo, "completed_filep", str(completed))
 
-    customer_repository.create_customer("Rita Report", "rita@example.com", "hash", "1 Test St")
-    return orders
-
-
-def auth():
-    return {"Authorization": "Bearer " + create_access_token(1)}
+    files = (current, completed)
+    write_orders(files, SAMPLE_ORDERS)
+    customer_repository.create_customer("Rita Report", "rita@example.com", "hash", "1 Test St", role="reporting")
+    return files
 
 
-def write_orders(orders_file, orders):
-    orders_file.write_text(json.dumps(orders), encoding="utf-8")
+def auth(customer_id=1):
+    return {"Authorization": "Bearer " + create_access_token(customer_id)}
+
+
+# received/cancelled orders go in the completed file, the rest in current, like the real app
+def write_orders(files, orders):
+    current, completed = files
+    completed.write_text(json.dumps([o for o in orders if o["status"] in COMPLETED_STATUSES]), encoding="utf-8")
+    current.write_text(json.dumps([o for o in orders if o["status"] not in COMPLETED_STATUSES]), encoding="utf-8")
 
 
 # revenue tests
@@ -117,3 +125,9 @@ def test_reports_empty_with_no_received_orders(orders_file):
 @pytest.mark.parametrize("path", [REVENUE, ITEMS])
 def test_reports_need_sign_in(orders_file, path):
     assert client.get(path).status_code == 401
+
+
+@pytest.mark.parametrize("path", [REVENUE, ITEMS])
+def test_reports_need_reporting_role(orders_file, path):
+    customer_repository.create_customer("Cal Customer", "cal@example.com", "hash", "2 Test St")  # id 2, plain customer
+    assert client.get(path, headers=auth(2)).status_code == 403
