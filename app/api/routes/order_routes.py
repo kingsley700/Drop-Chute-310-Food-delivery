@@ -3,6 +3,7 @@ from app.services import order_service
 from app.schemas.order import OrderResponse
 
 router = APIRouter()
+router = APIRouter(prefix="/order", tags=["order"])
 
 
 # Create order

@@ -47,8 +47,8 @@ def test_finished_order_moves_to_completed(setup):
     assert saved_ids(current) == []
     assert saved_ids(completed) == [order.id]
 
-    assert client.get(f"/customers/1/orders/{order.id}").json()["status"] == OrderStatus.received
-    assert len(client.get("/customers/1/orders").json()) == 1
+    assert client.get(f"/order/customers/1/orders/{order.id}").json()["status"] == OrderStatus.received
+    assert len(client.get("/order/customers/1/orders").json()) == 1
     assert create_order().id == order.id + 1
 
 

@@ -1,30 +1,33 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
 
 from app.exceptions import AuthenticationError
-from app.schemas.authschema import LoginRequest, TokenResponse
-from app.services import auth_service
+from app.schemas.auth_schema import TokenResponse
+from app.services.auth_service import login_customer
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post(
-    "/login",
+    "/token",
     response_model=TokenResponse,
-    summary="Sign in",
-    responses={
-        200: {"description": "Signed in. Returns an access token."},
-        401: {"description": "Invalid email or password."},
-        422: {"description": "Missing or malformed email or password."},
-    },
+    summary="Sign in and obtain access token",
 )
-def login(data: LoginRequest):
-    """Checks the email and password and returns an access token."""
+def login(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+):
     try:
-        token = auth_service.login(data)
-    except AuthenticationError as error:
+        token = login_customer(form.username, form.password)
+    except AuthenticationError:
         raise HTTPException(
             status_code=401,
-            detail=str(error),
+            detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return TokenResponse(access_token=token)
+
+    return TokenResponse(
+        access_token=token,
+        token_type="bearer",
+    )

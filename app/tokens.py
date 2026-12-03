@@ -1,47 +1,51 @@
-import os
 from datetime import datetime, timedelta, timezone
+import os
 
 import jwt
+from dotenv import load_dotenv
+from jwt.exceptions import InvalidTokenError
 
 from app.exceptions import AuthenticationError
 
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
-SECRET_ENV_VAR = "JWT_SECRET_KEY"
+load_dotenv()
+
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+)
+
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY is missing from .env")
 
 
-DEV_SECRET = "dev-only-secret-for-drop-chute-not-for-production"
+def create_access_token(customer_id: int) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(
+        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    )
 
-
-def _get_secret() -> str:
-    """The signing secret: the environment variable if set, otherwise the dev default."""
-    return os.environ.get(SECRET_ENV_VAR) or DEV_SECRET
-
-
-def create_access_token(customer_id: int, expires_delta: timedelta | None = None) -> str:
-    """Returns a signed token for this customer that expires after a set time."""
-    if expires_delta is None:
-        expires_delta = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    now = datetime.now(timezone.utc)
     payload = {
         "sub": str(customer_id),
-        "iat": now,
-        "exp": now + expires_delta,
+        "exp": expire,
     }
-    return jwt.encode(payload, _get_secret(), algorithm=ALGORITHM)
+
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def verify_access_token(token: str) -> int:
-    """Returns the customer id from a valid token.
-    Raises AuthenticationError if it is expired, tampered with or malformed."""
-    secret = _get_secret()
+def decode_token(token: str) -> int:
     try:
         payload = jwt.decode(
             token,
-            secret,
+            SECRET_KEY,
             algorithms=[ALGORITHM],
-            options={"require": ["exp", "sub"]},
         )
-        return int(payload["sub"])
-    except (jwt.InvalidTokenError, ValueError):
+
+        customer_id = payload.get("sub")
+
+        if customer_id is None:
+            raise AuthenticationError("Invalid token")
+
+        return int(customer_id)
+
+    except (InvalidTokenError, ValueError):
         raise AuthenticationError("Invalid or expired token")

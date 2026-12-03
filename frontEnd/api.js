@@ -20,16 +20,20 @@ function clearToken() {
 async function apiFetch(path, options = {}) {
     const headers = Object.assign({}, options.headers);
     const token = getToken();
-    const isLoginRequest = path == "/auth/login";
+    const isLoginRequest = path == "/auth/token";
+
     if (token && !isLoginRequest) {
         headers["Authorization"] = "Bearer " + token;
     }
+
     const response = await fetch(API_URL + path, Object.assign({}, options, { headers: headers }));
+
     if (response.status === 401 && token && !isLoginRequest) {
         clearToken();
-        window.location.href = "login.html"
+        window.location.href = "login.html";
     }
-    return response
+
+    return response;
 }
 
 function errorMessageFor(status) {

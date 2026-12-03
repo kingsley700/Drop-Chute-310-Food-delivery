@@ -43,6 +43,7 @@ class Customer(BaseModel):
     hashed_password: str
     delivery_address: str
     is_active: bool = True
+    role: str = "customer"
 
 
 class CustomerResponse(BaseModel):

@@ -52,7 +52,7 @@ def get_customer_by_email(customer_email: str):
     return None
 
 
-def create_customer(name, email, hashed_password, delivery_address):
+def create_customer(name, email, hashed_password, delivery_address, role="customer"):
     """Saves a new customer and returns"""
     records = _read_data()
     customer = Customer(
@@ -61,6 +61,7 @@ def create_customer(name, email, hashed_password, delivery_address):
         email=email,
         hashed_password=hashed_password,
         delivery_address=delivery_address,
+        role=role,
     )
     records.append(customer.model_dump())
     _write_data(records)

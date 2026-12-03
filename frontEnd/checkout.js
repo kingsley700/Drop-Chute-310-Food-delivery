@@ -1,4 +1,3 @@
-
 const customerId = getCustomerId();
 
 const statusElement = document.getElementById("checkout-status");
@@ -11,11 +10,10 @@ if (customerId === null) {
 }
 
 
-
 async function validateCheckout() {
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/checkout/validate`,
+            "/checkout/validate",
             { method: "POST" }
         );
 
@@ -68,7 +66,7 @@ placeOrderButton.addEventListener("click", async () => {
 
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/orders`,
+            `/order/customers/${customerId}/orders`,
             { method: "POST" }
         );
 

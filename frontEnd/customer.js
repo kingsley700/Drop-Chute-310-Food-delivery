@@ -3,11 +3,10 @@ import { loadCart, clearCart } from "./cart.js";
 const statusElement = document.getElementById("restaurant-status");
 const restaurantList = document.getElementById("restaurant-list");
 let restaurants = [];
-const customerId = getCustomerId();
-if (customerId === null){
+
+if (!getToken()) {
     window.location.href = "login.html";
 }
- //TODO: Replace with actual customer ID when authentication is implemented
 
 
 async function loadRestaurants() {
@@ -30,7 +29,7 @@ async function loadRestaurants() {
                 `${restaurants.length} restaurant found.`;
         }
 
-        await loadCart(customerId, restaurants);
+        await loadCart(restaurants);
 
     } catch (error) {
         console.error("Could not load restaurants:", error);
@@ -113,7 +112,7 @@ function displayMenu(items, restaurantId) {
 async function addToCart(restaurantId, itemName) {
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/cart/items`,
+            "/cart/items",
             {
                 method: "POST",
                 headers: {
@@ -137,7 +136,7 @@ async function addToCart(restaurantId, itemName) {
             return;
         }
 
-        await loadCart(customerId, restaurants);
+        await loadCart(restaurants);
 
     } catch (error) {
         console.error("Could not add item:", error);
@@ -164,17 +163,17 @@ function formatPrice(price) {
 
 // Refresh cart
 document.getElementById("refresh-cart-button").addEventListener("click", () => {
-    loadCart(customerId, restaurants);
+    loadCart(restaurants);
 });
 
 // Clear cart
 document.getElementById("clear-cart-button").addEventListener("click", () => {
-    clearCart(customerId, restaurants);
+    clearCart(restaurants);
 });
 
 
 // Start page
-if (customerId !== null) {
+if (getToken()) {
     loadRestaurants();
 }
 
