@@ -218,3 +218,13 @@ Entry 20
 - Influence: Gave code to show the saved name and address, falling back to the current restaurant name and "Not recorded" for old orders without them.
 - Validation: Tested the pages in the browser with the API docs
 - PR: #248
+
+Entry 21
+- Student: Teppei Onishi
+- Artifact: app/api/routes/report_routes.py, service/report_service.py, app/main.py, tests/test_reports.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to add revenue by restaurant and most-ordered menu item reports, and to fix the most-ordered report so it only counts received orders.
+- Influence: Gave code for the two report endpoints, the fix to skip orders that aren't received, and the tests for them.
+- Validation: Ran the new automated tests covering received-only counting, sorting, empty results, and the sign-in requirement.
+- PR: #248

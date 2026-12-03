@@ -45,7 +45,7 @@ def get_most_ordered_items():
     quantities = {}
     names = {}
     for order in _sort_oldest_first():
-        if order.status == OrderStatus.cancelled:
+        if order.status != OrderStatus.received:
             continue
         names[order.restaurant_id] = _restaurant_name(order)
         for item in order.items:
