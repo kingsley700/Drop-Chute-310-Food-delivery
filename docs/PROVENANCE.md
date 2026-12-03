@@ -228,3 +228,28 @@ Entry 21
 - Influence: Gave code for reading both files, update_order, text fixture changes, and its own tests. 
 - Validation: Ran the full test suite and everything passed.
 - PR: #249
+
+
+Entry 22
+- Student(s): Vassilios Simeonidis
+- Artifact: app/tests, app/frontend/, app/api
+- Label: AI-REVISED
+- AI tool: chatgpt
+- Purpose: many test files and frontend files required minor changes. ai worked as a catch-all
+- Influence: ai just worked as a ctr-f for test and front end files.
+- Validation: the tests and functions were mostly unchanged. i checked the changes, and made sure it only changed the endpoint names
+                i als tested to make sure al frontend had remained functional.
+                api - just slightly modified some endpoints to include security. 
+- PR: #252
+
+
+Entry 23
+- Student(s): Vassilios Simeonidis
+- Artifact: app/security, app/tokens/ app/sercives/suth_service
+- Label: AI-assisted
+- AI tool: chatgpt
+- Purpose: assisting in understanding of front end authentication. other code was taken from tutorial.
+- Influence: ai layed out how to change multiple functions
+- Validation: double checked against tutorials from open api on securty first steps. most code was taken from here and changed slightly. tutorial: https://fastapi.tiangolo.com/tutorial/security/
+- PR: #252
+
