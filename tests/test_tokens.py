@@ -1,27 +1,30 @@
-from datetime import timedelta
-
+from datetime import datetime, timedelta, timezone
+import jwt
 import pytest
-
 from app.exceptions import AuthenticationError
-from app.tokens import create_access_token, verify_access_token
-
-
-@pytest.fixture(autouse=True)
-def secret_key(monkeypatch):
-    monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
+from app import tokens
+from app.tokens import create_access_token, decode_token
 
 
 def test_valid_token_verifies_to_the_customer_id():
     token = create_access_token(7)
 
-    assert verify_access_token(token) == 7
+    assert decode_token(token) == 7
 
 
 def test_expired_token_is_rejected():
-    token = create_access_token(7, expires_delta=timedelta(seconds=-1))
+    payload = {
+        "sub": "7",
+        "exp": datetime.now(timezone.utc) - timedelta(seconds=1),
+    }
+    token = jwt.encode(
+        payload,
+        tokens.SECRET_KEY,
+        algorithm=tokens.ALGORITHM,
+    )
 
     with pytest.raises(AuthenticationError):
-        verify_access_token(token)
+        decode_token(token)
 
 
 def test_tampered_token_is_rejected():
@@ -33,4 +36,4 @@ def test_tampered_token_is_rejected():
         bad_signature = "A" + signature[1:]
 
     with pytest.raises(AuthenticationError):
-        verify_access_token(header + "." + payload + "." + bad_signature)
+        decode_token(header + "." + payload + "." + bad_signature)

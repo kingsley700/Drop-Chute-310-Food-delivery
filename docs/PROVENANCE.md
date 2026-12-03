@@ -221,10 +221,20 @@ Entry 20
 
 Entry 21
 - Student: Teppei Onishi
-- Artifact: app/api/routes/report_routes.py, service/report_service.py, app/main.py, tests/test_reports.py
+- Artifact: app/repositories/order_repo.py, tests/test_orders.py, tests/test_order_history_integrity.py, tests/tests_multiple_sub_tests.py, tests/test_order_storage.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to split orders into current and completed files, making sure that all fixtures connect properly. Also for writing tests that check that an order is never lost when moving between files. 
+- Influence: Gave code for reading both files, update_order, text fixture changes, and its own tests. 
+- Validation: Ran the full test suite and everything passed.
+- PR: #249
+
+Entry 22
+- Student: Teppei Onishi
+- Artifact: app/api/routes/report_routes.py, app/services/report_service.py, app/main.py, tests/test_reports.py
 - Label: AI-Generated
 - AI tool: Claude Opus 5.5
 - Purpose: Used it to add revenue by restaurant and most-ordered menu item reports, and to fix the most-ordered report so it only counts received orders.
 - Influence: Gave code for the two report endpoints, the fix to skip orders that aren't received, and the tests for them.
-- Validation: Ran the new automated tests covering received-only counting, sorting, empty results, and the sign-in requirement.
-- PR: #248
+- Validation: Ran the new automated tests covering received-only counting, sorting, empty results, and access.
+- PR: #

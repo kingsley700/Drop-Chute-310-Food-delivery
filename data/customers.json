@@ -22,5 +22,13 @@
     "hashed_password": "$2b$12$2EGGCgGkJ/SVSafZ8sT3T.ZeVLtTZfwQ3W/sbbJ9nWxqz.PcJizHy",
     "delivery_address": "asd",
     "is_active": true
+  },
+  {
+    "id": 5,
+    "name": "vassilios.simeonidi@gmail.com",
+    "email": "vassilios.simeonidi@gmail.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$32EHTgXiZJe1bEeu+j8Q6w$Gy+gvACLQT/M5RqyfUN/YmFg4GFr/wFl+ap1k8CgISA",
+    "delivery_address": "1234im a chicken",
+    "is_active": true
   }
 ]

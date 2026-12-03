@@ -33,10 +33,14 @@ def test_order_from_different_restaurant_after_clearing_cart(setup):
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
     #arrange temp files
-    for repo, name in [(customer_repository, "customers"), (restaurant_repository, "restaurants"), (cart_repo, "carts"), (order_repo, "orders")]:
+    for repo, name in [(customer_repository, "customers"), (restaurant_repository, "restaurants"), (cart_repo, "carts")]:
         file = tmp_path / f"{name}.json"
         file.write_text("[]")
         monkeypatch.setattr(repo, "filep", str(file))
+    for name in ["current_filep", "completed_filep"]:
+        file = tmp_path / f"{name}.json"
+        file.write_text("[]")
+        monkeypatch.setattr(order_repo, name, str(file))
     #auth
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
     #test user

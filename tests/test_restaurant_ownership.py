@@ -1,3 +1,4 @@
+
 import json
 
 import pytest
@@ -26,8 +27,8 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(restaurant_repository, "filep", str(restaurants))
 
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
-    customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way")
-    customer_repository.create_customer("Alex Roy", "alex@gmail.com", "hash2", "12 Main Street")
+    customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way", role="restaurant")
+    customer_repository.create_customer("Alex Roy", "alex@gmail.com", "hash2", "12 Main Street", role="restaurant")
 
 
 def auth(customer_id):
@@ -35,13 +36,13 @@ def auth(customer_id):
 
 
 def test_create_restaurant_needs_sign_in():
-    response = client.post("/CreateRestaurant", json={"name": "Sushi Spot", "cuisine": "Japanese"})
+    response = client.post("/restaurants", json={"name": "Sushi Spot", "cuisine": "Japanese"})
 
     assert response.status_code == 401
 
 
 def test_created_restaurant_belongs_to_creator():
-    created = client.post("/CreateRestaurant", json={"name": "Sushi Spot", "cuisine": "Japanese"}, headers=auth(2))
+    created = client.post("/restaurants", json={"name": "Sushi Spot", "cuisine": "Japanese"}, headers=auth(2))
     assert created.status_code == 201
 
     mine = client.get("/restaurants/mine", headers=auth(2)).json()

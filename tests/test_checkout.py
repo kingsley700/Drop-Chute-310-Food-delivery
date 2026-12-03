@@ -7,9 +7,14 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.repositories import cart_repo, customer_repository
 from app.services import cart_service, checkout_service, restaurant_services
+from app.tokens import create_access_token
 
 RESTAURANT_ID = UUID("b6a58c65-6e0f-4d3d-af12-f95af139573a")
 client = TestClient(app)
+
+
+def auth(customer_id):
+    return {"Authorization": "Bearer " + create_access_token(customer_id)}
 
 
 # Setup
@@ -60,5 +65,5 @@ def test_price_recalculation(setup, monkeypatch):
 # API test
 def test_checkout_endpoint(setup):
     cart_service.add_item_to_cart(1, RESTAURANT_ID, "Burger", 2)
-    response = client.post("/customers/1/checkout/validate")
+    response = client.post("/checkout/validate", headers=auth(1))
     assert response.status_code == 200
