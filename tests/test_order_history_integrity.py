@@ -16,14 +16,17 @@ def setup(tmp_path, monkeypatch):
     restaurants = tmp_path / "restaurant.json"
     orders = tmp_path / "orders.json"
     carts = tmp_path / "carts.json"
+    completed = tmp_path / "completed_orders.json"
     customers.write_text("[]")
     restaurants.write_text("[]")
     orders.write_text("[]")
     carts.write_text("[]")
+    completed.write_text("[]")
 
+    monkeypatch.setattr(order_repo, "current_filep", str(orders))
+    monkeypatch.setattr(order_repo, "completed_filep", str(completed))
     monkeypatch.setattr(customer_repository, "filep", str(customers))
     monkeypatch.setattr(restaurant_repository, "filep", str(restaurants))
-    monkeypatch.setattr(order_repo, "filep", str(orders))
     monkeypatch.setattr(cart_repo, "filep", str(carts))
 
 

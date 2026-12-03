@@ -218,3 +218,13 @@ Entry 20
 - Influence: Gave code to show the saved name and address, falling back to the current restaurant name and "Not recorded" for old orders without them.
 - Validation: Tested the pages in the browser with the API docs
 - PR: #248
+
+Entry 21
+- Student: Teppei Onishi
+- Artifact: app/repositories/order_repo.py, tests/test_orders.py, tests/test_order_history_integrity.py, tests/tests_multiple_sub_tests.py, tests/test_order_storage.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to split orders into current and completed files, making sure that all fixtures connect properly. Also for writing tests that check that an order is never lost when moving between files. 
+- Influence: Gave code for reading both files, update_order, text fixture changes, and its own tests. 
+- Validation: Ran the full test suite and everything passed.
+- PR: #249
