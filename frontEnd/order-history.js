@@ -4,7 +4,6 @@ const status = document.getElementById("order-status");
 const history = document.getElementById("order-history");
 
 
-
 async function loadOrderHistory() {
     if (customerId === null) {
         window.location.href = "login.html";
@@ -13,7 +12,7 @@ async function loadOrderHistory() {
 
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/orders`
+            `/order/customers/${customerId}/orders`
         );
 
         const orders = await response.json();
@@ -43,7 +42,6 @@ async function loadOrderHistory() {
         status.textContent = "Unable to load order history.";
     }
 }
-
 
 
 function displayOrders(orders, restaurants) {
@@ -94,7 +92,6 @@ function displayOrders(orders, restaurants) {
 }
 
 
-
 function formatPrice(price) {
     return Number(price).toLocaleString("en-CA", {
         style: "currency",
@@ -111,6 +108,7 @@ const STATUS_LABELS = {
     received: "Received",
     cancelled: "Cancelled",
 };
+
 function formatStatus(status) {
     return STATUS_LABELS[status] || status;
 }

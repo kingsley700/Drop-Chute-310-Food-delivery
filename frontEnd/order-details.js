@@ -1,11 +1,9 @@
-
 const customerId = getCustomerId();
 const orderId = new URLSearchParams(window.location.search).get("order_id");
 
 const status = document.getElementById("order-status");
 const details = document.getElementById("order-details");
 const items = document.getElementById("order-items");
-
 
 
 async function loadOrder() {
@@ -21,7 +19,7 @@ async function loadOrder() {
 
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/orders/${orderId}`
+            `/order/customers/${customerId}/orders/${orderId}`
         );
 
         const order = await response.json();
@@ -45,7 +43,6 @@ async function loadOrder() {
         status.textContent = "Unable to load order.";
     }
 }
-
 
 
 function displayOrder(order, restaurant) {
@@ -89,7 +86,6 @@ function displayOrder(order, restaurant) {
 }
 
 
-
 function formatPrice(price) {
     return Number(price).toLocaleString("en-CA", {
         style: "currency",
@@ -106,6 +102,7 @@ const STATUS_LABELS = {
     received: "Received",
     cancelled: "Cancelled",
 };
+
 function formatStatus(status) {
     return STATUS_LABELS[status] || status;
 }

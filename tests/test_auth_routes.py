@@ -5,7 +5,7 @@ from app.api.routes import customer_routes, auth_routes
 from app.main import app
 from app.repositories import customer_repository
 from app.security import hash_password
-from app.tokens import verify_access_token
+from app.tokens import decode_token
 
 client = TestClient(app)
 app.include_router(auth_routes.router)
@@ -28,29 +28,29 @@ def setup(tmp_path, monkeypatch):
 
 def test_login_success_returns_token():
     response = client.post(
-        "/auth/login", json={"email": "sam@gmail.com", "password": "SuperSecret1"}
+        "/auth/token", data={"username": "sam@gmail.com", "password": "SuperSecret1"}
     )
 
     assert response.status_code == 200
-    assert verify_access_token(response.json()["access_token"]) == 1
+    assert decode_token(response.json()["access_token"]) == 1
 
 
 def test_login_wrong_password_returns_401():
     response = client.post(
-        "/auth/login", json={"email": "sam@gmail.com", "password": "WrongPassword"}
+        "/auth/token", data={"username": "sam@gmail.com", "password": "WrongPassword"}
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Invalid email or password"}
+    assert response.json() == {"detail": "Incorrect email or password"}
 
 
 def test_login_unknown_email_returns_same_401():
     response = client.post(
-        "/auth/login", json={"email": "nobody@gmail.com", "password": "SuperSecret1"}
+        "/auth/token", data={"username": "nobody@gmail.com", "password": "SuperSecret1"}
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Invalid email or password"}
+    assert response.json() == {"detail": "Incorrect email or password"}
 
 
 def test_login_deactivated_customer_with_correct_credentials_returns_401():
@@ -59,8 +59,8 @@ def test_login_deactivated_customer_with_correct_credentials_returns_401():
     customer_repository._write_data(records)
 
     response = client.post(
-        "/auth/login", json={"email": "sam@gmail.com", "password": "SuperSecret1"}
+        "/auth/token", data={"username": "sam@gmail.com", "password": "SuperSecret1"}
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Invalid email or password"}
+    assert response.json() == {"detail": "Incorrect email or password"}

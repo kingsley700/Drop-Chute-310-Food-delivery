@@ -63,7 +63,7 @@ createForm.addEventListener("submit", async function (event) {
     try {
 
         const response = await apiFetch(
-            "/CreateRestaurant",
+            "/restaurants",
             {
                 method: "POST",
                 headers: {

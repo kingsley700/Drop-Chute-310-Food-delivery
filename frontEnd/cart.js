@@ -1,5 +1,4 @@
-
-export async function loadCart(customerId, restaurants) {
+export async function loadCart(restaurants) {
     const cartStatus = document.getElementById("cart-status");
     const cartItems = document.getElementById("cart-items");
     const cartTotals = document.getElementById("cart-totals");
@@ -9,9 +8,7 @@ export async function loadCart(customerId, restaurants) {
     cartTotals.hidden = true;
 
     try {
-        const response = await apiFetch(
-            `/customers/${customerId}/cart`
-        );
+        const response = await apiFetch("/cart");
 
         if (response.status === 404) {
             displayEmptyCart();
@@ -24,7 +21,7 @@ export async function loadCart(customerId, restaurants) {
 
         const cart = await response.json();
 
-        displayCart(cart, restaurants, customerId);
+        displayCart(cart, restaurants);
 
     } catch (error) {
         console.error("Could not load cart:", error);
@@ -33,7 +30,7 @@ export async function loadCart(customerId, restaurants) {
 }
 
 
-export function displayCart(cart, restaurants, customerId) {
+export function displayCart(cart, restaurants) {
     const cartStatus = document.getElementById("cart-status");
     const cartItems = document.getElementById("cart-items");
     const cartRestaurant = document.getElementById("cart-restaurant");
@@ -64,7 +61,7 @@ export function displayCart(cart, restaurants, customerId) {
 
         button.textContent = "Remove";
         button.addEventListener("click", () => {
-            removeCartItem(customerId, item.name, restaurants);
+            removeCartItem(item.name, restaurants);
         });
 
         listItem.append(text, button);
@@ -85,10 +82,10 @@ export function displayCart(cart, restaurants, customerId) {
 
 
 // Removes an item from the cart
-async function removeCartItem(customerId, itemName, restaurants) {
+async function removeCartItem(itemName, restaurants) {
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/cart/items/${encodeURIComponent(itemName)}`,
+            `/cart/items/${encodeURIComponent(itemName)}`,
             {
                 method: "DELETE"
             }
@@ -101,7 +98,7 @@ async function removeCartItem(customerId, itemName, restaurants) {
             return;
         }
 
-        await loadCart(customerId, restaurants);
+        await loadCart(restaurants);
 
     } catch (error) {
         console.error("Could not remove item:", error);
@@ -126,10 +123,10 @@ export function formatPrice(price) {
 }
 
 
-export async function clearCart(customerId, restaurants) {
+export async function clearCart(restaurants) {
     try {
         const response = await apiFetch(
-            `/customers/${customerId}/cart`,
+            "/cart",
             {
                 method: "DELETE"
             }
@@ -139,7 +136,7 @@ export async function clearCart(customerId, restaurants) {
             throw new Error(`HTTP error ${response.status}`);
         }
 
-        await loadCart(customerId, restaurants);
+        await loadCart(restaurants);
 
     } catch (error) {
         console.error("Could not clear cart:", error);

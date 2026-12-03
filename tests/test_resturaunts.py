@@ -1,3 +1,4 @@
+
 import json
 from uuid import UUID
 import pytest
@@ -23,7 +24,8 @@ def restaurant_file(tmp_path, monkeypatch):
     customers.write_text("[]", encoding="utf-8")
     monkeypatch.setattr(customer_repository, "filep", str(customers))
     customer_repository.create_customer(
-        "Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way"
+        "Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way",
+        role="restaurant"
     )
 
     data = [
@@ -86,7 +88,7 @@ def test_empty_restaurants(restaurant_file):
 
 def test_create_restaurant(restaurant_file):
     response = client.post(
-        "/CreateRestaurant",
+        "/restaurants",
         json={"name": "Tossings", "cuisine": "Italian"},
         headers=auth(),
     )
@@ -100,7 +102,7 @@ def test_create_restaurant(restaurant_file):
 def test_create_invalid_restaurant(restaurant_file):
     assert (
         client.post(
-            "/CreateRestaurant", json={"name": "Tossings"}, headers=auth()
+            "/restaurants", json={"name": "Tossings"}, headers=auth()
         ).status_code
         == 422
     )
@@ -188,7 +190,7 @@ def test_invalid_price(restaurant_file):
 
 
 def test_wrong_methods(restaurant_file):
-    assert client.post("/restaurants").status_code == 405
+    assert client.put("/restaurants").status_code == 405
     assert client.delete("/restaurants").status_code == 405
 
 

@@ -45,10 +45,13 @@ form.addEventListener("submit", async function (event) {
     submitButton.textContent = "Signing in...";
 
     try {
-        const response = await apiFetch("/auth/login", {
+        const response = await apiFetch("/auth/token", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: email, password: password }),
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+                username: email,
+                password: password,
+            }),
         });
 
         if (response.status === 200) {
