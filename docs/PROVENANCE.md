@@ -454,4 +454,4 @@ Entry 42
 - Purpose: Used it to plan and build the cancel order endpoint, so signed-in customers can cancel their own orders through the API.
 - Influence: Suggested the /order/me/orders/{order_id}/cancel route with the customer taken from the token, since the other customer order routes are not secured yet, and gave example code for the route and its API tests.
 - Validation: Ran the full test suite. 
-- PR: #
+- PR: #313
