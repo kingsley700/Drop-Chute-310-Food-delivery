@@ -41,3 +41,14 @@ def create_delivery(delivery):
     _write_data(records)
 
     return delivery
+
+
+#Replaces saved record with the same id, returns None if none
+def update_delivery(delivery):
+    records = _read_data()
+    for index, record in enumerate(records):
+        if record["id"] == delivery.id:
+            records[index] = delivery.model_dump(mode="json")
+            _write_data(records)
+            return delivery
+    return None

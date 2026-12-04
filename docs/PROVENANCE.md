@@ -348,3 +348,13 @@ Entry 32
 - Influence: Gave example code for an item dropdown that fills in the form, the edit request, keeping the chosen restaurant after a reload, rejecting a rename to a name already on the menu with 409, and tests for it.
 - Validation: Ran the full test suite, and tested editing an item's name, price and description in the browser with a restaurant account.
 - PR: #290
+
+Entry 33
+- Student: Rayan Cooper
+- Artifact: tests\test_delivery_storage.py, tests\test_delivery_service.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
+- Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
+  a second run to ensure to errors exist.
+- PR: #279
