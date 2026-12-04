@@ -14,7 +14,9 @@ class DeliveryStatus:
     driver_confirmed = "driver_confirmed"
     out_for_delivery = "out_for_delivery"
     completed = "completed"
-    all_delivery_status = [created, driver_assigned, driver_confirmed, out_for_delivery, completed]
+    # set when its order is cancelled
+    cancelled = "cancelled"
+    all_delivery_status = [created, driver_assigned, driver_confirmed, out_for_delivery, completed, cancelled]
     next_status = {
         created: driver_assigned,
         driver_assigned: driver_confirmed,
@@ -28,11 +30,12 @@ class DeliveryStatus:
         driver_confirmed: OrderStatus.ready,
         out_for_delivery: OrderStatus.out_for_delivery,
         completed: OrderStatus.received,
+        cancelled: OrderStatus.cancelled,
     }
     #A delivery in one is done and doesn't block new one for its order
-    finished_status = [completed]
+    finished_status = [completed, cancelled]
     #Once delivery reaches one of these, the driver can no longer be changed or confirmed
-    started_status = [out_for_delivery, completed]
+    started_status = [out_for_delivery, completed, cancelled]
 
 
 #Delivery creation request
