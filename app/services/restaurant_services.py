@@ -2,6 +2,7 @@ from uuid import UUID
 
 from app.repositories import restaurant_repository
 from app.schemas.restaurantschemas import RestaurantCreate, RestaurantItem
+from app.exceptions import ConflictError
 
 
 def get_restaurants():
@@ -51,7 +52,17 @@ def delete_restaurant(restaurant_id: UUID):
 
 
 def add_restaurant_items(restaurant_id: UUID, item: RestaurantItem):
-    """Adds a menu item to a restaurant. ex: (1, add_restaurant_items{"name": "soup", "price": 3000})"""
+    """Adds a menu item to a restaurant. ex: (1, add_restaurant_items{"name": "soup", "price": 3000})
+    Item names are unique within restaurant"""
+    restaurant = restaurant_repository.get_restaurant_by_id(restaurant_id)
+    if restaurant is None:
+        raise ValueError("Restaurant not found")
+
+    new_name = item.name.strip().lower()
+    for existing in restaurant.get("items", []):
+        if existing["name"].strip().lower() == new_name:
+            raise ConflictError(f"{item.name.strip()} is already on the menu")
+
     result = restaurant_repository.add_restaurant_items(
         restaurant_id, item.model_dump()
     )

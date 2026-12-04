@@ -306,3 +306,13 @@ Entry 28
 - Influence: Gave example code for the allowed transitions, the status change function, the 409 handler and the tests. It suggested taking the new status as input so a repeated request is rejected instead of moving the order twice.
 - Validation: Ran the full test suite.
 - PR: #277
+
+ Entry 29
+- Student: Teppei Onishi
+- Artifact: app/services/restaurant_services.py, app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to find out why adding menu items from the restaurant page did not work, and to fix it.
+- Influence: Found that the add menu item form was never connected to the API, and that duplicate item names were allowed. Gave example code to connect the form, only list the signed-in account's restaurants, reject duplicate item names with 409, and a regression test for duplicates.
+- Validation: Ran the full test suite after merging main, and tested adding items and a duplicate item in the browser with a restaurant account.
+- PR: #283
