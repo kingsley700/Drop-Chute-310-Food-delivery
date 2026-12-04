@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.repositories import customer_repository, order_repo, restaurant_repository
 from app.tokens import create_access_token
+from app.schemas.order import OrderStatus
 
 client = TestClient(app)
 
@@ -13,6 +14,7 @@ PIZZA = "11111111-1111-4111-8111-111111111111"
 BURGER = "22222222-2222-4222-8222-222222222222" # not in restaurant file
 REVENUE = "/reports/revenue"
 ITEMS = "/reports/most-ordered-items"
+STATUS_COUNTS = "/reports/order-status-counts"
 
 
 def make_order(order_id, restaurant_id, name, status, items):
@@ -122,12 +124,50 @@ def test_reports_empty_with_no_received_orders(orders_file):
 
 
 # auth
-@pytest.mark.parametrize("path", [REVENUE, ITEMS])
+@pytest.mark.parametrize("path", [REVENUE, ITEMS, STATUS_COUNTS])
 def test_reports_need_sign_in(orders_file, path):
     assert client.get(path).status_code == 401
 
 
-@pytest.mark.parametrize("path", [REVENUE, ITEMS])
+@pytest.mark.parametrize("path", [REVENUE, ITEMS, STATUS_COUNTS])
 def test_reports_need_reporting_role(orders_file, path):
     customer_repository.create_customer("Cal Customer", "cal@example.com", "hash", "2 Test St")  # id 2, plain customer
     assert client.get(path, headers=auth(2)).status_code == 403
+
+
+# order counts
+def test_order_status_counts(orders_file):
+    response = client.get(STATUS_COUNTS, headers=auth())
+
+    assert response.status_code == 200
+    # both files counted
+    assert response.json() == [
+        {"status": "processing", "count": 1},
+        {"status": "in_progress", "count": 0},
+        {"status": "out_for_delivery", "count": 0},
+        {"status": "received", "count": 3},
+        {"status": "cancelled", "count": 1},
+    ]
+
+
+def test_order_status_can_do_0(orders_file):
+    write_orders(orders_file, [])
+
+    rows = client.get(STATUS_COUNTS, headers=auth()).json()
+
+    #every status still listed
+    assert [r["status"] for r in rows] == OrderStatus.all_order_status
+    assert [r["count"] for r in rows] == [0,0,0,0,0]
+
+
+def test_reports_are_read_only(orders_file):
+    before = [file.read_text(encoding="utf-8") for file in orders_file]
+
+    for path in (REVENUE, ITEMS, STATUS_COUNTS):
+        assert client.get(path, headers=auth()).status_code == 200
+
+    assert [file.read_text(encoding="utf-8") for file in orders_file] == before
+
+
+
+
