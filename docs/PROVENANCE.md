@@ -399,4 +399,4 @@ Entry 37
 - Purpose: Used it to plan how to allow only one restaurant per account, and to find why two tests failed after my changes.
 - Influence: Gave example code for the check in create_restaurant that returns 409, the route documentation, the frontend error message, and the tests.
 - Validation: Ran the full test suite, checked /docs, and tested creating a first and second restaurant in the browser with a restaurant account.
-- PR: #
+- PR: #299
