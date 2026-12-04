@@ -74,9 +74,10 @@ createForm.addEventListener("submit", async function (event) {
         );
 
         if (!response.ok) {
-            throw new Error(
-                `Request failed ${response.status}`
-            );
+            const data = await response.json();
+            createStatus.textContent =
+                typeof data.detail === "string" ? data.detail : "Could not create restaurant.";
+            return;
         }
 
         const createdRestaurant = await response.json();
@@ -245,10 +246,39 @@ document.getElementById("edit-restaurant-button")
     });
 
 document.getElementById("delete-restaurant-button")
-    .addEventListener("click", function () {
-        restaurantManagerStatus.textContent =
-            "Restaurant delete interface selected" +
-            "This operation is not connected yet.";
+    .addEventListener("click", async function () {
+        const restaurant = restaurants.find(
+            r => r.id === managerRestaurantSelect.value
+        );
+
+        if (!restaurant) {
+            restaurantManagerStatus.textContent = "Please choose a restaurant.";
+            return;
+        }
+        if (!confirm(`Delete ${restaurant.name} and its whole menu? This cannot be undone.`)) {
+            return;
+        }
+
+        try {
+            const response = await apiFetch(
+                `/restaurants/${restaurant.id}`,
+                { method: "DELETE" }
+            );
+
+            if (!response.ok) {
+                const data = await response.json();
+                restaurantManagerStatus.textContent = typeof data.detail === "string" ? data.detail : "Could not delete restaurant.";
+                return;
+            }
+
+            restaurantManagerStatus.textContent = `Deleted ${restaurant.name}.`;
+            managerRestaurantSelect.value = "";
+            document.getElementById("manager-restaurant-name").value = "";
+            document.getElementById("manager-restaurant-cuisine").value = "";
+            await loadRestaurants();
+        } catch (error) {
+            restaurantManagerStatus.textContent = "Could not reach the server.";
+        }
     });
 
 
@@ -371,8 +401,34 @@ document.getElementById("edit-item-button")
         }
     });
 document.getElementById("delete-item-button")
-    .addEventListener("click", function () {
-        itemManagerStatus.textContent =
-            "Menu item delete interface selected" +
-            "This operation is not connected yet.";
+    .addEventListener("click", async function () {
+        const restaurantId = managerItemRestaurant.value;
+        const itemName = managerItemSelect.value;
+
+        if (!restaurantId || !itemName) {
+            itemManagerStatus.textContent = "Please choose a restaurant and an item.";
+            return;
+        }
+        if (!confirm(`Delete ${itemName} from the menu?`)) {
+            return;
+        }
+
+        try {
+            const response = await apiFetch(
+                `/restaurants/${restaurantId}/items/${encodeURIComponent(itemName)}`,
+                { method: "DELETE" }
+            );
+
+            if (!response.ok) {
+                const data = await response.json();
+                itemManagerStatus.textContent = typeof data.detail === "string" ? data.detail : itemErrorMessage(response.status);
+                return;
+            }
+
+            itemManagerStatus.textContent = `Deleted ${itemName}.`;
+            managerItemForm.reset();
+            await loadRestaurants();
+        } catch (error) {
+            itemManagerStatus.textContent = "Could not reach the server.";
+        }
     });

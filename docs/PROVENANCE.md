@@ -379,7 +379,41 @@ Entry 35
 - Validation: Tested editing a restaurant's name and cuisine in the browser with a restaurant account.
 - PR: #291
 
+
 Entry 36
+- Student: Teppei Onishi
+- Artifact: app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and connect the Delete Restaurant and Delete Menu Item buttons on the restaurant page, which had no backend routes and were not connected.
+- Influence: Found that the delete functions existed in the service and repository but had no API routes. Gave example code for the two documented DELETE routes with owner checks, the tests, and the frontend buttons with a confirm prompt. It also checked how carts and orders are affected by a delete, and placed the code to avoid conflicts with the error handling PR.
+- Validation: Ran the full test suite, and tested deleting items and restaurants in the browser with a restaurant account, including cancelling the confirm prompt.
+- PR: #298
+
+
+Entry 37
+- Student: Teppei Onishi
+- Artifact: app/services/restaurant_services.py, app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py, tests/test_restaurant_ownership.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan how to allow only one restaurant per account, and to find why two tests failed after my changes.
+- Influence: Gave example code for the check in create_restaurant that returns 409, the route documentation, the frontend error message, and the tests.
+- Validation: Ran the full test suite, checked /docs, and tested creating a first and second restaurant in the browser with a restaurant account.
+- PR: #299
+
+
+Entry 38
+- Student: Teppei Onishi
+- Artifact: app/services/order_service.py, app/api/routes/order_routes.py, tests/test_order_status_routes.py, docs/README.md
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan US 6.2 Task 3 against what was already merged, add an endpoint that lists orders for the signed-in owner's restaurants.
+- Influence: (your full original text)
+- Validation: Ran the full test suite.
+- PR: #301
+
+
+Entry 39
 - Student: Rayan Cooper
 - Artifact: tests\test_delivery_progress.py, tests\test_delivery_end_to_end.py, tests\test_delivery_routes.py
 - Label: AI-Generated
@@ -387,4 +421,4 @@ Entry 36
 - Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
 - Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
   a second run to ensure to errors exist.
-- PR: #294
+- PR: #302
