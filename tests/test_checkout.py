@@ -1,9 +1,8 @@
 import pytest
 from uuid import UUID
 from types import SimpleNamespace
-from fastapi import HTTPException
+from app.exceptions import NotFoundError, BadRequestError
 from fastapi.testclient import TestClient
-
 from app.main import app
 from app.repositories import cart_repo, customer_repository
 from app.services import cart_service, checkout_service, restaurant_services
@@ -37,16 +36,14 @@ def test_validate_checkout(setup):
 
 def test_invalid_customer(setup, monkeypatch):
     monkeypatch.setattr(customer_repository, "get_customer_by_id", lambda id: None)
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(NotFoundError):
         checkout_service.validate_checkout(1)
-    assert e.value.status_code == 404
 
 
 def test_empty_cart(setup):
     cart_service.get_or_create_cart(1)
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(BadRequestError):
         checkout_service.validate_checkout(1)
-    assert e.value.status_code == 400
 
 
 def test_price_recalculation(setup, monkeypatch):

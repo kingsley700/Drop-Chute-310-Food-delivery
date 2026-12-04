@@ -41,7 +41,7 @@ def test_login_wrong_password_returns_401():
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Incorrect email or password"}
+    assert response.json() == {"detail": "Invalid email or password"}
 
 
 def test_login_unknown_email_returns_same_401():
@@ -50,7 +50,7 @@ def test_login_unknown_email_returns_same_401():
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Incorrect email or password"}
+    assert response.json() == {"detail": "Invalid email or password"}
 
 
 def test_login_deactivated_customer_with_correct_credentials_returns_401():
@@ -63,4 +63,4 @@ def test_login_deactivated_customer_with_correct_credentials_returns_401():
     )
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "Incorrect email or password"}
+    assert response.json() == {"detail": "Inactive customer"}
