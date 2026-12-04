@@ -66,6 +66,23 @@ def get_order_history(customer_id: int):
     return order_repo.get_orders_by_customer(customer_id)
 
 
+def get_owner_orders(owner_id: int):
+    """returns current and completed orders for every restaurant owner_id owns, newest first"""
+    # ids of restaurants this user owns. Should be 0-1 but keeping owners with more just incase
+    # change if we change in json
+    owned_ids = []
+    for restaurant in restaurant_services.get_restaurants_by_owner(owner_id):
+        owned_ids.append(restaurant["id"])
+
+    #keep only orders from those restaurants. ids saved as text so compare as text.
+    owner_orders = []
+    for order in order_repo.get_orders():
+        if str(order.restaurant_id) in owned_ids:
+            owner_orders.append(order)
+    owner_orders.sort(key=lambda order: order.created_at, reverse=True)
+    return owner_orders
+
+
 def change_order_status(order_id: int, new_status: str):
     """Moves an order to its next status. Only place order status is changed"""
     order = order_repo.get_order_by_id(order_id)

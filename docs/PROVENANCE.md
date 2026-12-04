@@ -389,3 +389,14 @@ Entry 36
 - Influence: Found that the delete functions existed in the service and repository but had no API routes. Gave example code for the two documented DELETE routes with owner checks, the tests, and the frontend buttons with a confirm prompt. It also checked how carts and orders are affected by a delete, and placed the code to avoid conflicts with the error handling PR.
 - Validation: Ran the full test suite, and tested deleting items and restaurants in the browser with a restaurant account, including cancelling the confirm prompt.
 - PR: #298
+
+
+Entry 37
+- Student: Teppei Onishi
+- Artifact: app/services/order_service.py, app/api/routes/order_routes.py, tests/test_order_status_routes.py, docs/README.md
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan US 6.2 Task 3 against what was already merged, add an endpoint that lists orders for the signed-in owner's restaurants.
+- Influence: Gave example code for get_owner_orders, the GET/order/restaurant route and its tests, then condensed the tests and moved them into the existing order status test file. It also checked that the function still works with the one-restaurant-per-account change, since an existing account already owns two restaurants.
+- Validation: Ran the full test suite.
+- PR: #
