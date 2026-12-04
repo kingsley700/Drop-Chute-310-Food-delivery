@@ -178,3 +178,54 @@ def update_item(
             status_code=404,
             detail=str(error),
         )
+
+
+@router.delete(
+    "/{restaurant_id}/items/{item_name}",
+    status_code=204,
+    summary="Delete a menu item",
+    description="Removes one item from the menu of a restaurant you own.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_YOUR_RESTAURANT,
+        404: {"description": "Restaurant or menu item not found"},
+        500: {"description": "The restaurant data file could not be written"},
+    },
+)
+def delete_item(
+    restaurant_id: UUID,
+    item_name: str,
+    customer: Customer = Depends(require_roles("restaurant")),
+):
+    restaurant = get_own_restaurant(restaurant_id, customer)
+
+    if not any(item["name"] == item_name for item in restaurant.get("items", [])):
+        raise HTTPException(
+            status_code=404,
+            detail="Menu item not found",
+        )
+
+    delete_restaurant_item(restaurant_id, item_name)
+
+
+@router.delete(
+    "/{restaurant_id}",
+    status_code=204,
+    summary="Delete a restaurant",
+    description=(
+        "Deletes a restaurant you own, along with its menu. "
+        "Past orders keep the restaurant name they were placed with."
+    ),
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_YOUR_RESTAURANT,
+        404: {"description": "Restaurant not found"},
+        500: {"description": "The restaurant data file could not be written"},
+    },
+)
+def delete_own_restaurant(
+    restaurant_id: UUID,
+    customer: Customer = Depends(require_roles("restaurant")),
+):
+    get_own_restaurant(restaurant_id, customer)
+    delete_restaurant(restaurant_id)
