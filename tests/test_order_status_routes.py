@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +12,8 @@ from app.tokens import create_access_token
 client = TestClient(app)
 
 SAMS_RESTAURANT = "11111111-1111-4111-8111-111111111111"
+SAMS_CAFE = "22222222-2222-4222-8222-222222222222"
+ALEXS_RESTAURANT = "33333333-3333-4333-8333-333333333333"
 
 
 @pytest.fixture(autouse=True)
@@ -21,10 +24,11 @@ def setup(tmp_path, monkeypatch):
     completed = tmp_path / "completed_orders.json"
     for path in (customers, current, completed):
         path.write_text("[]", encoding="utf-8")
-    restaurants.write_text(
-        json.dumps([{"id": SAMS_RESTAURANT, "name": "Pizza Place", "cuisine": "Italian", "items": [], "owner_id": 1}]),
-        encoding="utf-8",
-    )
+    restaurants.write_text(json.dumps([
+        {"id": SAMS_RESTAURANT, "name": "Pizza Place", "cuisine": "Italian", "items": [], "owner_id": 1}, 
+        {"id": SAMS_CAFE, "name": "Sam's Cafe", "cuisine": "Cafe", "items": [], "owner_id": 1},
+        {"id": ALEXS_RESTAURANT, "name": "Burger Barn", "cuisine": "American", "items": [], "owner_id": 2},
+    ]), encoding="utf-8")
 
     monkeypatch.setattr(customer_repository, "filep", str(customers))
     monkeypatch.setattr(restaurant_repository, "filep", str(restaurants))
@@ -32,8 +36,8 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
 
-    customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way", role="restaurant")  # id 1, owns Pizza Place
-    customer_repository.create_customer("Alex Roy", "alex@gmail.com", "hash2", "12 Main Street", role="restaurant")    # id 2, other owner
+    customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way", role="restaurant")  # id 1, owns Pizza Place and Sam's Cafe
+    customer_repository.create_customer("Alex Roy", "alex@gmail.com", "hash2", "12 Main Street", role="restaurant")    # id 2, own Burger Barn
     customer_repository.create_customer("Cal Customer", "cal@gmail.com", "hash3", "2 Test St")                       # id 3, plain customer
 
 
@@ -41,10 +45,11 @@ def auth(customer_id):
     return {"Authorization": "Bearer " + create_access_token(customer_id)}
 
 
-def create_order(status=OrderStatus.processing):
+def create_order(status=OrderStatus.processing, restaurant_id=SAMS_RESTAURANT, created_at=None):
     order = order_repo.create_order(Order(
-        id=0, customer_id=3, restaurant_id=SAMS_RESTAURANT, items=[],
-        subtotal=10.0, tax=1.2, total=11.2, transaction_id="abc"
+        id=0, customer_id=3, restaurant_id=restaurant_id, items=[],
+        subtotal=10.0, tax=1.2, total=11.2, transaction_id="abc",
+        created_at=created_at or datetime.now()
     ))
     if status != OrderStatus.processing:
         order.status = status
@@ -117,3 +122,29 @@ def test_response_codes_are_documented():
     responses = app.openapi()["paths"]["/order/{order_id}/status"]["patch"]["responses"]
 
     assert {"200", "401", "403", "404", "409", "422"} <= set(responses)
+
+
+#list orders from owners restaurant
+LIST_URL = "/order/restaurant"
+
+def test_owner_only_sees_their_orders():
+    # the completed order is newest, so it only comes first if the list is sorted
+    active = create_order(restaurant_id=SAMS_CAFE, created_at=datetime(2026, 12, 1))                   # current file
+    create_order(restaurant_id=ALEXS_RESTAURANT, created_at=datetime(2026, 12, 2))                     # not Sam's
+    received = create_order(OrderStatus.received, SAMS_RESTAURANT, created_at=datetime(2026, 12, 3))   # completed file
+
+    response = client.get(LIST_URL, headers=auth(1))
+
+    assert response.status_code == 200
+    assert [order["id"] for order in response.json()] == [received.id, active.id]
+
+
+def test_list_needs_restaurant_role():
+    assert client.get(LIST_URL).status_code == 401
+    assert client.get(LIST_URL, headers=auth(3)).status_code == 403
+
+
+def test_list_response_codes_are_documented():
+    responses = app.openapi()["paths"][LIST_URL]["get"]["responses"]
+
+    assert {"200", "401", "403"} <= set(responses)

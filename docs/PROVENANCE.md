@@ -400,3 +400,14 @@ Entry 37
 - Influence: Gave example code for the check in create_restaurant that returns 409, the route documentation, the frontend error message, and the tests.
 - Validation: Ran the full test suite, checked /docs, and tested creating a first and second restaurant in the browser with a restaurant account.
 - PR: #299
+
+
+Entry 38
+- Student: Teppei Onishi
+- Artifact: app/services/order_service.py, app/api/routes/order_routes.py, tests/test_order_status_routes.py, docs/README.md
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan US 6.2 Task 3 against what was already merged, add an endpoint that lists orders for the signed-in owner's restaurants.
+- Influence: (your full original text)
+- Validation: Ran the full test suite.
+- PR: #301

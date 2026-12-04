@@ -28,6 +28,21 @@ def get_order(customer_id: int, order_id: int):
     return order_service.get_order_by_id(customer_id, order_id)
 
 
+#list orders from signed in owners restaurants
+@router.get(
+    "/restaurant", 
+    response_model=list[OrderResponse],
+    summary="List orders from your restaurants",
+    description="Lists current and completed orders for every restaurant the signed in user owns, newest first",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: {"description": "Restaurant role required"},
+    },
+)
+def get_restaurant_orders(customer: Customer = Depends(require_roles("restaurant"))):
+    return order_service.get_owner_orders(customer.id)
+
+
 # Move an order to its next status
 @router.patch(
     "/{order_id}/status",
