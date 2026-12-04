@@ -312,3 +312,18 @@ def test_update_item_service(restaurant_file):
 def test_delete_item_service(restaurant_file):
     service.delete_restaurant_item(GOLDEN_ISLAND_ID, "Can Pop")
     assert read_file(restaurant_file)[0]["items"] == []
+
+
+@pytest.mark.parametrize("name", ["Can Pop", "can pop", "  CAN POP  "])
+def test_add_duplicate_item_rejected(restaurant_file, name):
+    response = client.post(
+        f"/restaurants/{GOLDEN_ISLAND_ID}/items",
+        json={"name": name, "price": 3},
+        headers=auth(),
+    )
+    assert response.status_code == 409
+    # menu is unchanged
+    assert read_file(restaurant_file)[0]["items"] == [
+        {"name": "Can Pop", "price": 2.25, "available": True}
+    ]
+    
