@@ -422,3 +422,14 @@ Entry 39
 - Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
   a second run to ensure to errors exist.
 - PR: #302
+
+
+Entry 40
+- Student: Teppei Onishi
+- Artifact: frontEnd/orders/order-management.html, frontEnd/orders/order-management.js, frontEnd/restaurant/restaurant.html, docs/README.md
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build a page where restaurant owners see their orders and move each one to its next status.
+- Influence: Gave example code for the page using the GET /order/restaurant and PATCH /order/{order_id}/status endpoints, showing only the next status button, showed API errors and reloaded the list after a change, and sent signed-out users to the login page.
+- Validation: Tested in the browser with a restaurant account and a customer account.
+- PR: #303
