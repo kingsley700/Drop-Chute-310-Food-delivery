@@ -411,3 +411,13 @@ Entry 38
 - Influence: (your full original text)
 - Validation: Ran the full test suite.
 - PR: #301
+
+Entry 39
+- Student: Teppei Onishi
+- Artifact: frontEnd/orders/order-management.html, frontEnd/orders/order-management.js, frontEnd/restaurant/restaurant.html, docs/README.md
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build a page where restaurant owners see their orders and move each one to its next status.
+- Influence: Gave example code for the page using the GET /order/restaurant and PATCH /order/{order_id}/status endpoints, showing only the next status button, showed API errors and reloaded the list after a change, and sent signed-out users to the login page.
+- Validation: Tested in the browser with a restaurant account and a customer account.
+- PR: #

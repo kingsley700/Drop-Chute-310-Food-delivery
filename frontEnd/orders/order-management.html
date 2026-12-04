@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drop Chute - Order Management</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/api.js"></script>
+    <script src="../shared/format.js"></script>
+    <script type="module" src="order-management.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Order Management</h1>
+    </header>
+
+    <main>
+        <button id="back-button" type="button">Back to Restaurant Management</button>
+
+        <p id="order-status" role="status">Loading orders...</p>
+        <p id="order-error" class="error" role="alert"></p>
+
+        <section id="order-list"></section>
+    </main>
+</body>
+</html>
