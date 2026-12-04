@@ -5,7 +5,7 @@ const restaurantList = document.getElementById("restaurant-list");
 let restaurants = [];
 
 if (!getToken()) {
-    window.location.href = "login.html";
+    window.location.href = "../auth/login.htm";
 }
 
 

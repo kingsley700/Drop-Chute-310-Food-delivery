@@ -6,7 +6,7 @@ const totalElement = document.getElementById("checkout-total");
 const placeOrderButton = document.getElementById("place-order-button");
 
 if (customerId === null) {
-    window.location.href = "login.html";
+    window.location.href = "../auth/login.html";
 }
 
 
@@ -79,7 +79,7 @@ placeOrderButton.addEventListener("click", async () => {
             return;
         }
 
-        window.location.href = `order-details.html?order_id=${data.id}`;
+        window.location.href = `../orders/order-details.html?order_id=${data.id}`;
 
     } catch (error) {
         console.error(error);

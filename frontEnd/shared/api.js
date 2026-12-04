@@ -1,5 +1,5 @@
 // The API client. Every page sends its requests through apiFetch,
-// so the token is attached in one place and pages never handle it themselves. #Sidenote, but I don't fully understand how it works
+ // so the token is attached in one place and pages never handle it themselves. #Sidenote, but I don't fully understand how it works
 const API_URL = "http://127.0.0.1:8000";
 const TOKEN_KEY = "access_token";
 
@@ -30,7 +30,7 @@ async function apiFetch(path, options = {}) {
 
     if (response.status === 401 && token && !isLoginRequest) {
         clearToken();
-        window.location.href = "login.html";
+        window.location.href = "../auth/login.html";
     }
 
     return response;

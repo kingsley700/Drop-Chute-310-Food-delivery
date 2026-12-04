@@ -1,4 +1,4 @@
-const APP_PAGE = "customer.html";
+const APP_PAGE = "../customer/customer.html";
 
 const form = document.getElementById("login-form");
 const submitButton = document.getElementById("submit-button");

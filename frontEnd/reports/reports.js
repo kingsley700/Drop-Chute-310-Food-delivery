@@ -70,12 +70,12 @@ function formatPrice(price) {
 
 // Return to restaurant side
 document.getElementById("back-button").addEventListener("click", () => {
-    window.location.href = "restaurant.html";
+    window.location.href = "../restaurant/restaurant.html";
 });
 
 
 if (customerId === null) {
-    window.location.href = "login.html";
+    window.location.href = "../auth/login.html";
 } else {
     loadReport("/reports/revenue", "revenue-status", "revenue-table",
         "No received orders yet, so there is no revenue to show.", revenueRow);

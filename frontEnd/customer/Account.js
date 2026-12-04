@@ -1,4 +1,4 @@
-const LOGIN_PAGE = "login.html";
+const LOGIN_PAGE = "../auth/login.html";
 
 const pageError = document.getElementById("page-error");
 const details = document.getElementById("account-details");
