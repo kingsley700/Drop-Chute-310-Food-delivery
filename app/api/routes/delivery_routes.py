@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from app.api.routes.restaurant_routes import NOT_SIGNED_IN
 from app.schemas.customerschema import Customer
 from app.schemas.delivery import DeliveryCreate, DeliveryResponse
 from app.schemas.driver import AssignDriverRequest
-from app.services import delivery_service, restaurant_services
+from app.services import delivery_service, order_service
 from app.services.auth_service import require_roles
 
 router = APIRouter(prefix="/deliveries", tags=["deliveries"])
@@ -12,18 +12,10 @@ router = APIRouter(prefix="/deliveries", tags=["deliveries"])
 NOT_OWNER = {"description": "Restaurant role required, or you do not own the order's restaurant"}
 
 
-def check_owns_order(order_id: int, customer: Customer):
-    """404 if the order is missing, 403 if the signed-in user does not own its restaurant"""
-    order = delivery_service.get_order(order_id)
-    restaurant = restaurant_services.get_restaurant_by_id(order.restaurant_id)
-    if restaurant is None or restaurant.get("owner_id") != customer.id:
-        raise HTTPException(status_code=403, detail="You do not have access to this order")
-
-
 def check_owns_delivery(delivery_id: int, customer: Customer):
     """404 if the delivery is missing, 403 if the signed-in user does not own its order's restaurant"""
     delivery = delivery_service.get_delivery(delivery_id)
-    check_owns_order(delivery.order_id, customer)
+    order_service.get_owned_order(delivery.order_id, customer.id)
 
 
 @router.post(
@@ -48,7 +40,7 @@ def create_delivery(
     customer: Customer = Depends(require_roles("restaurant")),
 ):
     #404 for a missing order and 403 for someone else's, before any 409 rule is checked
-    check_owns_order(request.order_id, customer)
+    order_service.get_owned_order(request.order_id, customer.id)
     return delivery_service.create_delivery(request.order_id)
 
 
