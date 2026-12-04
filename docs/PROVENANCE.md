@@ -273,4 +273,4 @@ Entry 25
 - Purpose: Used it to add a reports page showing revenue by restaurant and most-ordered menu items, reachable from the restaurant side.
 - Influence: Gave code for loading both reports into tables, the empty and error messages, shared ranks for tied items, and the sign-in redirect.
 - Validation: Tested the page in the browser with the sample data, empty data, the backend stopped, and signed out.
-- PR: #
+- PR: #255
