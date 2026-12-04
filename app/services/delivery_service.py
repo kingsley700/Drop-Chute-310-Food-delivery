@@ -4,6 +4,14 @@ from app.schemas.delivery import Delivery, DeliveryStatus
 from app.schemas.order import OrderStatus
 
 
+def get_order(order_id: int):
+    """Returns the order a delivery would be for, NotFoundError if it does not exist"""
+    order = order_repo.get_order_by_id(order_id)
+    if order is None:
+        raise NotFoundError("Order not found")
+    return order
+
+
 def get_active_delivery(order_id: int):
     """Returns the order's delivery that is not finished yet, or None"""
     for delivery in delivery_repo.get_deliveries_by_order(order_id):
@@ -14,9 +22,7 @@ def get_active_delivery(order_id: int):
 
 def create_delivery(order_id: int):
     """Creates a delivery for a ready order. An order can only have one active delivery"""
-    order = order_repo.get_order_by_id(order_id)
-    if order is None:
-        raise NotFoundError("Order not found")
+    order = get_order(order_id)
 
     if order.status != OrderStatus.ready:
         raise ConflictError(f"Order must be ready to create a delivery, it is {order.status}")
