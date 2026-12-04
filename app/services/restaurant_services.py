@@ -20,9 +20,12 @@ def get_restaurants_by_owner(owner_id: int):
 
 
 def create_restaurant(restaurant: RestaurantCreate, owner_id: int | None = None):
-    """Creates a restaurant and assigns a permanent UUID. owner_id is the customer who created it."""
+    """Creates a restaurant and assigns a permanent UUID. owner_id is the customer who created it.
+    Each account can only own 1 restaurant"""
     data = restaurant.model_dump()
     if owner_id is not None:
+        if restaurant_repository.get_restaurants_by_owner(owner_id): #if it can call a restaurant by owner then it alr has a restaurant.
+            raise ConflictError("This account already has a restaurant") 
         data["owner_id"] = owner_id
     return restaurant_repository.create_restaurant(data)
 
