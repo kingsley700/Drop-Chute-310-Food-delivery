@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,52 +17,56 @@
     <main>
         <button id="back-button" type="button">Back to Restaurant Management</button>
 
-        <section>
-            <h2>Revenue by Restauarant</h2>
-            <p id="revenue-status" role="status">Loading revenue...</p>
-            <table id="revenue-table" class="report-table" hidden>
-                <thead>
-                    <tr>
-                        <th>Restaurant</th>
-                        <th>Revenue</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </section>
+        <p id="auth-message" role="status" hidden>Only restaurant accounts can view reports</p>
 
-        <section>
-            <h2>Most ordered menu items</h2>
-            <p id="items-status" role="status">Loading items...</p>
-            <table id="items-table" class="report-table" hidden>
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Item</th>
-                        <th>Restaurant</th>
-                        <th>Quantity</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </section>
+        <div id="reports-content">
+            <section>
+                <h2>Revenue by Restauarant</h2>
+                <p id="revenue-status" role="status">Loading revenue...</p>
+                <table id="revenue-table" class="report-table" hidden>
+                    <thead>
+                        <tr>
+                            <th>Restaurant</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </section>
 
-        <section>
-            <h2>Order by status</h2>
-            <p id="status-counts-status" role="status">Loading order counts...</p>
-            <table id="status-counts-table" class="report-table" hidden>
-                <thead>
-                    <tr>
-                        <th>Status</th>
-                        <th>Orders</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </section>
+            <section>
+                <h2>Most ordered menu items</h2>
+                <p id="items-status" role="status">Loading items...</p>
+                <table id="items-table" class="report-table" hidden>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Item</th>
+                            <th>Restaurant</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>Order by status</h2>
+                <p id="status-counts-status" role="status">Loading order counts...</p>
+                <table id="status-counts-table" class="report-table" hidden>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </section>
+        </div>
     </main>
 </body>
 </html>
