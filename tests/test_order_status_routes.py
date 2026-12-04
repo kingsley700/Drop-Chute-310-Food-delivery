@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.repositories import customer_repository, order_repo, restaurant_repository
+from app.repositories import customer_repository, order_repo, restaurant_repository, delivery_repo
 from app.schemas.order import Order, OrderStatus
 from app.tokens import create_access_token
 
@@ -22,7 +22,8 @@ def setup(tmp_path, monkeypatch):
     restaurants = tmp_path / "restaurants.json"
     current = tmp_path / "current_orders.json"
     completed = tmp_path / "completed_orders.json"
-    for path in (customers, current, completed):
+    deliveries = tmp_path / "deliveries.json"
+    for path in (customers, current, completed, deliveries):
         path.write_text("[]", encoding="utf-8")
     restaurants.write_text(json.dumps([
         {"id": SAMS_RESTAURANT, "name": "Pizza Place", "cuisine": "Italian", "items": [], "owner_id": 1}, 
@@ -34,20 +35,22 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(restaurant_repository, "filep", str(restaurants))
     monkeypatch.setattr(order_repo, "current_filep", str(current))
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
+    monkeypatch.setattr(delivery_repo, "filep", str(deliveries))
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
 
     customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way", role="restaurant")  # id 1, owns Pizza Place and Sam's Cafe
     customer_repository.create_customer("Alex Roy", "alex@gmail.com", "hash2", "12 Main Street", role="restaurant")    # id 2, own Burger Barn
     customer_repository.create_customer("Cal Customer", "cal@gmail.com", "hash3", "2 Test St")                       # id 3, plain customer
+    customer_repository.create_customer("Dee Customer", "dee@gmail.com", "hash4", "4 Test St")                       # id 4, another customer
 
 
 def auth(customer_id):
     return {"Authorization": "Bearer " + create_access_token(customer_id)}
 
 
-def create_order(status=OrderStatus.processing, restaurant_id=SAMS_RESTAURANT, created_at=None):
+def create_order(status=OrderStatus.processing, restaurant_id=SAMS_RESTAURANT, created_at=None, customer_id=3):
     order = order_repo.create_order(Order(
-        id=0, customer_id=3, restaurant_id=restaurant_id, items=[],
+        id=0, customer_id=customer_id, restaurant_id=restaurant_id, items=[],
         subtotal=10.0, tax=1.2, total=11.2, transaction_id="abc",
         created_at=created_at or datetime.now()
     ))
@@ -148,3 +151,33 @@ def test_list_response_codes_are_documented():
     responses = app.openapi()["paths"][LIST_URL]["get"]["responses"]
 
     assert {"200", "401", "403"} <= set(responses)
+
+
+def cancel_url(order_id):
+    return f"/order/me/orders/{order_id}/cancel"
+
+
+def test_customer_cancels_order_and_it_stays_in_history_and_details():
+    order = create_order(OrderStatus.ready)
+
+    response = client.post(cancel_url(order.id), headers=auth(3))
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cancelled"
+    assert client.get("/order/customers/3/orders").json()[0]["status"] == "cancelled"
+    assert client.get(f"/order/customers/3/orders/{order.id}").json()["status"] == "cancelled"
+
+
+def test_rejected_cancel_leaves_orders_unchanged():
+    order = create_order()
+    received = create_order(OrderStatus.received)
+    sams_own_order = create_order(customer_id=1)
+
+    assert client.post(cancel_url(order.id)).status_code == 401                       # no token
+    assert client.post(cancel_url(order.id), headers=auth(4)).status_code == 403      # another customer
+    assert client.post(cancel_url(sams_own_order.id), headers=auth(1)).status_code == 403  # restaurant role, own order
+    assert client.post(cancel_url(received.id), headers=auth(3)).status_code == 409   # already received
+
+    assert order_repo.get_order_by_id(order.id).status == OrderStatus.processing
+    assert order_repo.get_order_by_id(sams_own_order.id).status == OrderStatus.processing
+    assert order_repo.get_order_by_id(received.id).status == OrderStatus.received

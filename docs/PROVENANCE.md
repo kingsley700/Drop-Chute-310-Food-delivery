@@ -444,3 +444,14 @@ Entry 41
 - Influence: Checks that a delivery and its order always match, so cancelling an order mid-delivery would leave the delivery stuck. Suggested a cancelled delivery status that counts as finished, and gave example code for the cancellable statuses, cancel_order, and the service tests.
 - Validation: Ran the full test suite.
 - PR: #312
+
+
+Entry 42
+- Student: Teppei Onishi
+- Artifact: app/api/routes/order_routes.py, tests/test_order_status_routes.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build the cancel order endpoint, so signed-in customers can cancel their own orders through the API.
+- Influence: Suggested the /order/me/orders/{order_id}/cancel route with the customer taken from the token, since the other customer order routes are not secured yet, and gave example code for the route and its API tests.
+- Validation: Ran the full test suite. 
+- PR: #313
