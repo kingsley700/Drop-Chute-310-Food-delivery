@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import HTTPException
+from app.exceptions import NotFoundError, ForbiddenError, BadRequestError, InvalidRequestError
 from app.repositories import cart_repo, customer_repository
 from app.services import restaurant_services
 from app.schemas.cart import CartItem
@@ -10,10 +10,10 @@ def validate_customer(customer_id: int):
     customer = customer_repository.get_customer_by_id(customer_id)
 
     if customer is None:
-        raise HTTPException(status_code=404, detail="Customer not found")
+        raise NotFoundError("Customer not found")
 
     if not customer.is_active:
-        raise HTTPException(status_code=403, detail="Customer is deactivated")
+        raise ForbiddenError("Customer is deactivated")
 
     return customer
 
@@ -48,12 +48,12 @@ def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quan
     validate_customer(customer_id)
 
     if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
-        raise HTTPException(status_code=422, detail="Quantity must be a positive integer")
+        raise InvalidRequestError("Quantity must be a positive integer")
 
     restaurant = restaurant_services.get_restaurant_by_id(restaurant_id)
 
     if restaurant is None:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     menu_item = None
 
@@ -63,10 +63,10 @@ def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quan
             break
 
     if menu_item is None:
-        raise HTTPException(status_code=404, detail="Menu item not found")
+        raise NotFoundError("Menu item not found")
 
     if not menu_item.get("available", True):
-        raise HTTPException(status_code=400, detail="Menu item is unavailable")
+        raise BadRequestError("Menu item is unavailable")
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 
@@ -74,7 +74,7 @@ def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quan
         cart = get_or_create_cart(customer_id)
 
     if cart.restaurant_id is not None and cart.restaurant_id != restaurant_id:
-        raise HTTPException(status_code=400, detail="Cart items must belong to the same restaurant")
+        raise BadRequestError("Cart items must belong to the same restaurant")
 
     cart.restaurant_id = restaurant_id
 
@@ -96,12 +96,12 @@ def update_cart_item_quantity(customer_id: int, item_name: str, quantity: int):
     validate_customer(customer_id)
 
     if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
-        raise HTTPException(status_code=422, detail="Quantity must be a positive integer")
+        raise InvalidRequestError("Quantity must be a positive integer")
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 
     if cart is None:
-        raise HTTPException(status_code=404, detail="Cart not found")
+        raise NotFoundError("Cart not found")
 
     item_found = False
 
@@ -112,7 +112,7 @@ def update_cart_item_quantity(customer_id: int, item_name: str, quantity: int):
             break
 
     if not item_found:
-        raise HTTPException(status_code=404, detail="Cart item not found")
+        raise NotFoundError("Cart item not found")
 
     calculate_cart_total(cart)
 
@@ -126,7 +126,7 @@ def remove_cart_item(customer_id: int, item_name: str):
     cart = cart_repo.get_cart_by_customer(customer_id)
 
     if cart is None:
-        raise HTTPException(status_code=404, detail="Cart not found")
+        raise NotFoundError("Cart not found")
 
     item_found = False
 
@@ -137,7 +137,7 @@ def remove_cart_item(customer_id: int, item_name: str):
             break
 
     if not item_found:
-        raise HTTPException(status_code=404, detail="Cart item not found")
+        raise NotFoundError("Cart item not found")
 
     reset_restaurant_id_if_empty_cart(cart)
 
@@ -153,7 +153,7 @@ def clear_cart(customer_id: int):
     cart = cart_repo.get_cart_by_customer(customer_id)
 
     if cart is None:
-        raise HTTPException(status_code=404, detail="Cart not found")
+        raise NotFoundError("Cart not found")
 
     cart.items = []
     reset_restaurant_id_if_empty_cart(cart)
@@ -169,6 +169,6 @@ def get_cart(customer_id: int):
     cart = cart_repo.get_cart_by_customer(customer_id)
 
     if cart is None:
-        raise HTTPException(status_code=404, detail="Cart not found")
+        raise NotFoundError("Cart not found")
 
     return cart

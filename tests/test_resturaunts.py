@@ -7,6 +7,7 @@ from app.repositories import customer_repository, restaurant_repository as repo
 from app.services import restaurant_services as service
 from app.schemas.restaurantschemas import Restaurant, RestaurantCreate, RestaurantItem
 from app.tokens import create_access_token
+from app.exceptions import NotFoundError
 
 GOLDEN_ISLAND_ID = UUID("b6a58c65-6e0f-4d3d-af12-f95af139573a")
 BAMBOO_CHOPSTICKS_ID = UUID("6fea0a67-0de0-4513-8ee3-eb10ed2535f1")
@@ -344,7 +345,7 @@ def test_add_item_service(restaurant_file):
     item = RestaurantItem(name="Burrito", price=12)
     service.add_restaurant_items(CHIPOTLE_ID, item)
     assert read_file(restaurant_file)[2]["items"][0]["name"] == "Burrito"
-    with pytest.raises(ValueError):
+    with pytest.raises(NotFoundError):
         service.add_restaurant_items(UNKNOWN_ID, item)
 
 
@@ -355,7 +356,7 @@ def test_update_item_service(restaurant_file):
     item = read_file(restaurant_file)[0]["items"][0]
     assert item["name"] == "Soda"
     assert item["available"] is False
-    with pytest.raises(ValueError):
+    with pytest.raises(NotFoundError):
         service.update_restaurant_item(GOLDEN_ISLAND_ID, "Donut", price=1)
 
 

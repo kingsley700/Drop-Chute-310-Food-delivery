@@ -1,6 +1,5 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from app.exceptions import NotFoundError, ConflictError
 from fastapi.responses import JSONResponse
 from app.api.routes.restaurant_routes import router as restaurant_router
 from app.schemas.health import HealthResponse
@@ -12,6 +11,14 @@ from app.api.routes.checkout_routes import router as checkout_router
 from app.api.routes.order_routes import router as order_router
 from app.api.routes.report_routes import router as report_router
 from app.api.routes.delivery_routes import router as delivery_router
+from app.exceptions import (
+    NotFoundError,
+    ConflictError,
+    AuthenticationError,
+    ForbiddenError,
+    BadRequestError,
+    InvalidRequestError,
+)
 
 app = FastAPI()
 app.include_router(order_router)
@@ -75,3 +82,25 @@ def not_found_handler(request: Request, exc: NotFoundError):
 @app.exception_handler(ConflictError)
 def conflict_handler(request: Request, exc: ConflictError):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+
+@app.exception_handler(AuthenticationError)
+def authentication_handler(request: Request, exc: AuthenticationError):
+    return JSONResponse(
+        status_code=401,
+        content={"detail": str(exc)},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+@app.exception_handler(ForbiddenError)
+def forbidden_handler(request: Request, exc: ForbiddenError):
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+@app.exception_handler(BadRequestError)
+def bad_request_handler(request: Request, exc: BadRequestError):
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(InvalidRequestError)
+def invalid_request_handler(request: Request, exc: InvalidRequestError):
+    return JSONResponse(status_code=422, content={"detail": str(exc)})
