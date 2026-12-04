@@ -316,3 +316,14 @@ Entry 28
 - Influence: Found that the add menu item form was never connected to the API, and that duplicate item names were allowed. Gave example code to connect the form, only list the signed-in account's restaurants, reject duplicate item names with 409, and a regression test for duplicates.
 - Validation: Ran the full test suite after merging main, and tested adding items and a duplicate item in the browser with a restaurant account.
 - PR: #283
+
+
+Entry 30
+- Student: Teppei Onishi
+- Artifact: app/services/restaurant_services.py, frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and connect the Edit Menu Item button on the restaurant page, which was not connected to the API.
+- Influence: Gave example code for an item dropdown that fills in the form, the edit request, keeping the chosen restaurant after a reload, rejecting a rename to a name already on the menu with 409, and tests for it.
+- Validation: Ran the full test suite, and tested editing an item's name, price and description in the browser with a restaurant account.
+- PR: #
