@@ -101,6 +101,7 @@ def create_new_restaurant(
         401: NOT_SIGNED_IN,
         403: NOT_YOUR_RESTAURANT,
         404: {"description": "Restaurant not found"},
+        409: {"description": "An item with this name is already on the menu"},
         500: {"description": "The restaurant data file could not be written"},
     },
 )
