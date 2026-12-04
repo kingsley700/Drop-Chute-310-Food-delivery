@@ -315,4 +315,4 @@ Entry 28
 - Purpose: Used it to find out why adding menu items from the restaurant page did not work, and to fix it.
 - Influence: Found that the add menu item form was never connected to the API, and that duplicate item names were allowed. Gave example code to connect the form, only list the signed-in account's restaurants, reject duplicate item names with 409, and a regression test for duplicates.
 - Validation: Ran the full test suite after merging main, and tested adding items and a duplicate item in the browser with a restaurant account.
-- PR: #
+- PR: #283
