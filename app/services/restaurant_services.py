@@ -80,7 +80,19 @@ def update_restaurant_item(
     description: str | None = None,
     available: bool | None = None,
 ):
-    """Updates a menu item's name, price, description, or availability."""
+    """Updates a menu item's name, price, description, or availability.
+    new name nust not match another item on the same menu"""
+    if new_name is not None:
+        restaurant = restaurant_repository.get_restaurant_by_id(restaurant_id)
+        if restaurant is None:
+            raise ValueError("restaurant not found")
+
+        wanted = new_name.strip().lower()
+        for existing in restaurant.get("items", []):
+            if existing["name"] == item_name:
+                continue
+            if existing["name"].strip().lower() == wanted:
+                raise ConflictError(f"{new_name.strip()} is already on the menu")
     result = restaurant_repository.update_restaurant_item(
         restaurant_id, item_name, new_name, price, description, available
     )

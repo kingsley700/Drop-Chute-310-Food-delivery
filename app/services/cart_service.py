@@ -4,6 +4,27 @@ from app.repositories import cart_repo, customer_repository
 from app.services import restaurant_services
 from app.schemas.cart import CartItem
 
+
+# checks that the customer exists and is active
+def validate_customer(customer_id: int):
+    customer = customer_repository.get_customer_by_id(customer_id)
+
+    if customer is None:
+        raise NotFoundError("Customer not found")
+
+    if not customer.is_active:
+        raise ForbiddenError("Customer is deactivated")
+
+    return customer
+
+
+# calculates the cart subtotal, tax, and total
+def calculate_cart_total(cart):
+    cart.subtotal = sum(item.price * item.quantity for item in cart.items)
+    cart.tax = round(cart.subtotal * 0.12, 2)
+    cart.total = round(cart.subtotal + cart.tax, 2)
+
+
 # helper function, this will set restaurant_id of the cart to None if there are no items in cart
 def reset_restaurant_id_if_empty_cart(cart):
     if not cart.items:
@@ -12,13 +33,7 @@ def reset_restaurant_id_if_empty_cart(cart):
 def get_or_create_cart(customer_id: int):
     """Returns the customer's active cart or creates one."""
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    validate_customer(customer_id)
 
     for cart in cart_repo.get_carts():
         if cart.customer_id == customer_id and cart.status == "active":
@@ -30,13 +45,7 @@ def get_or_create_cart(customer_id: int):
 def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quantity: int):
     """Adds a menu item to the customer's active cart."""
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    validate_customer(customer_id)
 
     if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
         raise InvalidRequestError("Quantity must be a positive integer")
@@ -76,9 +85,7 @@ def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quan
     else:
         cart.items.append(CartItem(name=menu_item["name"],price=menu_item["price"],quantity=quantity))
 
-    cart.subtotal = sum(item.price * item.quantity for item in cart.items)
-    cart.tax = round(cart.subtotal * 0.12, 2)
-    cart.total = round(cart.subtotal + cart.tax, 2)
+    calculate_cart_total(cart)
 
     return cart_repo.update_cart(cart)
 
@@ -86,13 +93,7 @@ def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quan
 def update_cart_item_quantity(customer_id: int, item_name: str, quantity: int):
     """Updates the quantity of an item in the customer's cart."""
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    validate_customer(customer_id)
 
     if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
         raise InvalidRequestError("Quantity must be a positive integer")
@@ -113,22 +114,14 @@ def update_cart_item_quantity(customer_id: int, item_name: str, quantity: int):
     if not item_found:
         raise NotFoundError("Cart item not found")
 
-    cart.subtotal = sum(item.price * item.quantity for item in cart.items)
-    cart.tax = round(cart.subtotal * 0.12, 2)
-    cart.total = round(cart.subtotal + cart.tax, 2)
+    calculate_cart_total(cart)
 
     return cart_repo.update_cart(cart)
 
 def remove_cart_item(customer_id: int, item_name: str):
     """Removes an item from the customer's active cart."""
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    validate_customer(customer_id)
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 
@@ -148,22 +141,14 @@ def remove_cart_item(customer_id: int, item_name: str):
 
     reset_restaurant_id_if_empty_cart(cart)
 
-    cart.subtotal = sum(item.price * item.quantity for item in cart.items)
-    cart.tax = round(cart.subtotal * 0.12, 2)
-    cart.total = round(cart.subtotal + cart.tax, 2)
+    calculate_cart_total(cart)
 
     return cart_repo.update_cart(cart)
 
 def clear_cart(customer_id: int):
     """Removes all items from the customer's active cart."""
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    validate_customer(customer_id)
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 
@@ -172,22 +157,14 @@ def clear_cart(customer_id: int):
 
     cart.items = []
     reset_restaurant_id_if_empty_cart(cart)
-    cart.subtotal = 0.0
-    cart.tax = 0.0
-    cart.total = 0.0
+    calculate_cart_total(cart)
 
     return cart_repo.update_cart(cart)
 
 def get_cart(customer_id: int):
     """Returns the customer's active cart."""
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    validate_customer(customer_id)
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 

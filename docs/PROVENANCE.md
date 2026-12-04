@@ -307,6 +307,7 @@ Entry 28
 - Validation: Ran the full test suite.
 - PR: #277
 
+-
  Entry 29
 - Student: Teppei Onishi
 - Artifact: app/services/restaurant_services.py, app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
@@ -316,3 +317,34 @@ Entry 28
 - Influence: Found that the add menu item form was never connected to the API, and that duplicate item names were allowed. Gave example code to connect the form, only list the signed-in account's restaurants, reject duplicate item names with 409, and a regression test for duplicates.
 - Validation: Ran the full test suite after merging main, and tested adding items and a duplicate item in the browser with a restaurant account.
 - PR: #283
+
+Entry 30
+- Student: Rayan Cooper
+- Artifact: app\api\routes\report_routes.py, app\services\delivery_service.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to overlook and ensure that all files with small relations would be updated
+- Influence: Adjusted small comments in the ReadMe and report_routes.py to ensure they were updated
+- Validation: Ensured comments were correctly adjusted
+- PR: #278
+
+Entry 31
+- Student(s): Vassilios Simeonidis
+- Artifact: order_repo
+- Label: AI-generated
+- AI tool: chatgpt
+- Purpose: generated comments for 
+- Influence: ai wrote the comments underneath each function
+- Validation: i look at them, and edited slightly for each
+- PR: #286
+
+
+Entry 32
+- Student: Teppei Onishi
+- Artifact: app/services/restaurant_services.py, frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and connect the Edit Menu Item button on the restaurant page, which was not connected to the API.
+- Influence: Gave example code for an item dropdown that fills in the form, the edit request, keeping the chosen restaurant after a reload, rejecting a rename to a name already on the menu with 409, and tests for it.
+- Validation: Ran the full test suite, and tested editing an item's name, price and description in the browser with a restaurant account.
+- PR: #290

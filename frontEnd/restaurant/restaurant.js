@@ -98,6 +98,9 @@ const managerItemRestaurant =
     document.getElementById("manager-item-restaurant");
 
 function populateManagerRestaurantOptions() {
+    // Remember which restaurant was chosen so a reload does not clear it
+    const selectedId = managerItemRestaurant.value;
+
     managerItemRestaurant.replaceChildren();
 
     const placeholder = document.createElement("option");
@@ -114,8 +117,70 @@ function populateManagerRestaurantOptions() {
             `${restaurant.name} - ${restaurant.cuisine}`;
 
         managerItemRestaurant.appendChild(option);
+      }
+
+    if (restaurants.some(restaurant => restaurant.id === selectedId)) {
+        managerItemRestaurant.value = selectedId;
+    }
+
+    populateItemOptions();
+}
+const managerItemSelect =
+    document.getElementById("manager-item-select");
+const managerItemForm =
+    document.getElementById("manager-item-form");
+
+function getSelectedRestaurant() {
+    return restaurants.find(
+        restaurant => restaurant.id === managerItemRestaurant.value
+    );
+}
+// Fills the item dropdown with the menu of the chosen restaurant
+function populateItemOptions() {
+    managerItemSelect.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose an item";
+    managerItemSelect.appendChild(placeholder);
+
+    const restaurant = getSelectedRestaurant();
+    if (!restaurant) {
+        return;
+    }
+
+    for (const item of restaurant.items) {
+        const option = document.createElement("option");
+
+        option.value = item.name;
+        option.textContent = `${item.name} - $${Number(item.price).toFixed(2)}`;
+
+        managerItemSelect.appendChild(option);
     }
 }
+
+managerItemRestaurant.addEventListener("change", function () {
+    populateItemOptions();
+    managerItemForm.reset();
+    itemManagerStatus.textContent = "";
+});
+// Copies the chosen item's details into the form so they can be changed
+managerItemSelect.addEventListener("change", function () {
+    const restaurant = getSelectedRestaurant();
+    const item = restaurant && restaurant.items.find(
+        menuItem => menuItem.name === managerItemSelect.value
+    );
+
+    if (!item) {
+        managerItemForm.reset();
+        return;
+    }
+
+    document.getElementById("manager-item-name").value = item.name;
+    document.getElementById("manager-item-price").value = item.price;
+    document.getElementById("manager-item-description").value = item.description || "";
+});
+
 const restaurantManagerStatus =
     document.getElementById("restaurant-manager-status");
 const itemManagerStatus =
@@ -150,7 +215,7 @@ function itemErrorMessage(status) {
         return "You do not have access to this restaurant.";
     }
     if (status === 404) {
-        return "Restaurant not found.";
+        return "Restaurant item not found.";
     }
     if (status === 409) {
         return "That item is already on this restaurant's menu.";
@@ -196,15 +261,72 @@ document.getElementById("manager-item-form")
 
             itemManagerStatus.textContent = `Added ${data.name} to the menu.`;
             event.target.reset();
+            await loadRestaurants();
+
         } catch (error) {
             itemManagerStatus.textContent = "Could not reach the server.";
         }
     });
 document.getElementById("edit-item-button")
-    .addEventListener("click", function () {
-        itemManagerStatus.textContent =
-            "Menu item interface selected" +
-            "This operation is not connected yet.";
+    .addEventListener("click", async function () {
+        const restaurantId = managerItemRestaurant.value;
+        const originalName = managerItemSelect.value;
+
+        if (!restaurantId) {
+            itemManagerStatus.textContent = "Please choose a restaurant.";
+            return;
+        }
+        if (!originalName) {
+            itemManagerStatus.textContent = "Please choose an item to edit.";
+            return;
+        }
+
+        const name = document.getElementById("manager-item-name").value.trim();
+        const priceText = document.getElementById("manager-item-price").value;
+        const price = Number(priceText);
+        const description = document.getElementById("manager-item-description").value.trim();
+
+        if (!name) {
+            itemManagerStatus.textContent = "Please enter an item name.";
+            return;
+        }
+        if (priceText === "" || Number.isNaN(price) || price < 0) {
+            itemManagerStatus.textContent = "Please enter a valid price.";
+            return;
+        }
+
+        const updates = {
+            name: name,
+            price: price,
+            description: description
+        };
+
+        itemManagerStatus.textContent = "Saving changes...";
+
+        try {
+            const response = await apiFetch(
+                `/restaurants/${restaurantId}/items/${encodeURIComponent(originalName)}`,
+                {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(updates)
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                itemManagerStatus.textContent =
+                    typeof data.detail === "string" ? data.detail : itemErrorMessage(response.status);
+                return;
+            }
+
+            itemManagerStatus.textContent = `Updated ${data.name}.`;
+            managerItemForm.reset();
+            await loadRestaurants();
+        } catch (error) {
+            console.error("Could not update item:", error);
+            itemManagerStatus.textContent = "Could not reach the server.";
+        }
     });
 document.getElementById("delete-item-button")
     .addEventListener("click", function () {

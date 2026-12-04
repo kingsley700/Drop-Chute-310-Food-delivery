@@ -42,7 +42,7 @@ def test_order_moves_through_every_status(files):
     current, completed = files
     order = create_order()
 
-    for status in (OrderStatus.in_progress, OrderStatus.out_for_delivery, OrderStatus.received):
+    for status in (OrderStatus.in_progress, OrderStatus.ready, OrderStatus.out_for_delivery, OrderStatus.received):
         assert order_service.change_order_status(order.id, status).status == status
         assert saved_status(order.id) == status
 
@@ -51,12 +51,23 @@ def test_order_moves_through_every_status(files):
     assert [record["id"] for record in json.loads(completed.read_text())] == [order.id]
 
 
+def test_in_progress_order_can_be_moved_to_ready(files):
+    order = create_order(OrderStatus.in_progress)
+
+    assert order_service.change_order_status(order.id, OrderStatus.ready).status == OrderStatus.ready
+    assert saved_status(order.id) == OrderStatus.ready
+
+
 # invalid changes
 @pytest.mark.parametrize("start, new_status", [
     (OrderStatus.processing, OrderStatus.out_for_delivery),   # skips a step
-    (OrderStatus.processing, OrderStatus.received),           # skips two steps
+    (OrderStatus.processing, OrderStatus.received),           # skips three steps
+    (OrderStatus.processing, OrderStatus.ready),              # skips a step
+    (OrderStatus.in_progress, OrderStatus.out_for_delivery),  # skips ready
+    (OrderStatus.ready, OrderStatus.received),                # skips a step
     (OrderStatus.in_progress, OrderStatus.processing),        # backwards
-    (OrderStatus.out_for_delivery, OrderStatus.in_progress),  # backwards
+    (OrderStatus.ready, OrderStatus.in_progress),             # backwards
+    (OrderStatus.out_for_delivery, OrderStatus.ready),        # backwards
     (OrderStatus.processing, OrderStatus.processing),         # same status
     (OrderStatus.received, OrderStatus.processing),           # finished order
     (OrderStatus.cancelled, OrderStatus.processing),          # finished order

@@ -10,12 +10,13 @@ from app.schemas.cart import CartItem
 class OrderStatus:
     processing = "processing"
     in_progress = "in_progress"
+    ready = "ready"
     out_for_delivery = "out_for_delivery"
     received = "received"
     cancelled = "cancelled"
-    all_order_status = [processing, in_progress, out_for_delivery, received, cancelled]
+    all_order_status = [processing, in_progress, ready, out_for_delivery, received, cancelled]
     # status can only move to the next status. recieved and cancelled are 'done' so they have more
-    next_status = {processing: in_progress, in_progress: out_for_delivery, out_for_delivery: received}
+    next_status = {processing: in_progress, in_progress: ready, ready: out_for_delivery, out_for_delivery: received}
 
 
 # Order creation request
