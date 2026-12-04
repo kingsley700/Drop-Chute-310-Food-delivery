@@ -393,10 +393,21 @@ Entry 36
 
 Entry 37
 - Student: Teppei Onishi
+- Artifact: app/services/restaurant_services.py, app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py, tests/test_restaurant_ownership.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan how to allow only one restaurant per account, and to find why two tests failed after my changes.
+- Influence: Gave example code for the check in create_restaurant that returns 409, the route documentation, the frontend error message, and the tests.
+- Validation: Ran the full test suite, checked /docs, and tested creating a first and second restaurant in the browser with a restaurant account.
+- PR: #299
+
+
+Entry 38
+- Student: Teppei Onishi
 - Artifact: app/services/order_service.py, app/api/routes/order_routes.py, tests/test_order_status_routes.py, docs/README.md
 - Label: AI-Generated
 - AI tool: Claude Opus 5.5
 - Purpose: Used it to plan US 6.2 Task 3 against what was already merged, add an endpoint that lists orders for the signed-in owner's restaurants.
-- Influence: Gave example code for get_owner_orders, the GET/order/restaurant route and its tests, then condensed the tests and moved them into the existing order status test file. It also checked that the function still works with the one-restaurant-per-account change, since an existing account already owns two restaurants.
+- Influence: (your full original text)
 - Validation: Ran the full test suite.
 - PR: #301

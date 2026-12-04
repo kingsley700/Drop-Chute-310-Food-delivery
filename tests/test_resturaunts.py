@@ -87,10 +87,14 @@ def test_empty_restaurants(restaurant_file):
 
 
 def test_create_restaurant(restaurant_file):
+    # customer 1 already owns restaurants, so a new restaurant account creates this one
+    customer_repository.create_customer(
+        "New Owner", "new@gmail.com", "hash2", "1 Main St", role="restaurant"
+    )
     response = client.post(
         "/restaurants",
         json={"name": "Tossings", "cuisine": "Italian"},
-        headers=auth(),
+        headers={"Authorization": "Bearer " + create_access_token(2)},
     )
     assert response.status_code == 201
     created = response.json()

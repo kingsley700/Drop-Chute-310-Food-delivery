@@ -74,9 +74,10 @@ createForm.addEventListener("submit", async function (event) {
         );
 
         if (!response.ok) {
-            throw new Error(
-                `Request failed ${response.status}`
-            );
+            const data = await response.json();
+            createStatus.textContent =
+                typeof data.detail === "string" ? data.detail : "Could not create restaurant.";
+            return;
         }
 
         const createdRestaurant = await response.json();
