@@ -3,18 +3,16 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class CustomerCreate(BaseModel):
-    """Request body for registration (POST /customers)."""
-
-    name: str = Field(..., min_length=3, max_length=40)
+    name: str = Field(..., min_length=3)
     email: EmailStr
-    password: str = Field(..., min_length=6, max_length=72)
+    password: str = Field(..., min_length=8, max_length=72)
     delivery_address: str = Field(..., min_length=1, max_length=200)
     role: Literal["customer", "restaurant", "delivery"] = "customer"
+    @field_validator("name", "delivery_address")
     @classmethod
-    def not_blank(cls, value: str) -> str:
-        value = value.strip()
-        if value == "":
-            raise ValueError("must not be blank")
+    def reject_whitespace_only(cls, value):
+        if not value.strip():
+            raise ValueError("Field cannot be empty.")
         return value
 
 
