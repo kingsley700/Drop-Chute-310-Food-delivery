@@ -294,4 +294,4 @@ Entry 27
 - Purpose: Used it to plan showing order counts by status on the reports page, and moving the status labels into one shared file instead of copying them.
 - Influence: Gave example code for the shared format.js, the new reports section and row builder, and reviewed my changes.
 - Validation: Checked in the browser that the reports page shows all five statuses with their counts, that order history and order details still show statuses, and that the section shows an error when the backend is stopped.
-- PR: #
+- PR: #272
