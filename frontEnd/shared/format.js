@@ -4,6 +4,7 @@
 const STATUS_LABELS = {
     processing: "Processing",
     in_progress: "In Progress",
+    ready: "Ready",
     out_for_delivery: "Out for Delivery",
     received: "Received",
     cancelled: "Cancelled",
