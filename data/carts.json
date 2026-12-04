@@ -34,5 +34,15 @@
     "subtotal": 0.0,
     "tax": 0.0,
     "total": 0.0
+  },
+  {
+    "id": 4,
+    "customer_id": 5,
+    "status": "active",
+    "restaurant_id": null,
+    "items": [],
+    "subtotal": 0.0,
+    "tax": 0.0,
+    "total": 0.0
   }
 ]

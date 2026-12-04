@@ -2,11 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from app.exceptions import NotFoundError
 from fastapi.responses import JSONResponse
-from app.api.routes.restaurants import router as restaurant_router
+from app.api.routes.restaurant_routes import router as restaurant_router
 from app.schemas.health import HealthResponse
 from app.schemas.home import HomeResponse
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routes.cart import router as cart_router
+from app.api.routes.cart_routes import router as cart_router
 from app.api.routes import customer_routes, auth_routes
 from app.api.routes.checkout_routes import router as checkout_router
 from app.api.routes.order_routes import router as order_router
@@ -22,7 +22,7 @@ app.include_router(report_router)
 
 @app.exception_handler(RequestValidationError)
 def validation_error_handler(request: Request, exc: RequestValidationError):
-    """422 response without FastAPI's default "input" field, echoing submitted password back to client."""
+    """422 response without FastAPI's default "input" field."""
     errors = []
     for error in exc.errors():
         errors.append(

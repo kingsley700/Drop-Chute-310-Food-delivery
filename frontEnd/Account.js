@@ -1,10 +1,5 @@
 const LOGIN_PAGE = "login.html";
 
-const customerId = getCustomerId();
-if (customerId === null) {
-    window.location.href = LOGIN_PAGE;
-}
-
 const pageError = document.getElementById("page-error");
 const details = document.getElementById("account-details");
 const addressForm = document.getElementById("address-form");
@@ -19,7 +14,7 @@ const deactivateButton = document.getElementById("deactivate-button");
 
 async function loadAccount() {
     try {
-        const response = await apiFetch("/customers/" + customerId);
+        const response = await apiFetch("/customers/me");
 
         if (response.status === 200) {
             const customer = await response.json();
@@ -51,7 +46,7 @@ addressForm.addEventListener("submit", async function (event) {
     saveButton.disabled = true;
 
     try {
-        const response = await apiFetch("/customers/" + customerId, {
+        const response = await apiFetch("/customers/me", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ delivery_address: address }),
@@ -85,7 +80,7 @@ deactivateButton.addEventListener("click", async function () {
     deactivateButton.disabled = true;
 
     try {
-        const response = await apiFetch("/customers/" + customerId + "/deactivate", {
+        const response = await apiFetch("/customers/me/deactivate", {
             method: "POST",
         });
 
@@ -102,6 +97,4 @@ deactivateButton.addEventListener("click", async function () {
     deactivateButton.disabled = false;
 });
 
-if (customerId !== null) {
-    loadAccount();
-}
+loadAccount();

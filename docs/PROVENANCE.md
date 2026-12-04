@@ -221,10 +221,45 @@ Entry 20
 
 Entry 21
 - Student: Teppei Onishi
-- Artifact: app/api/routes/report_routes.py, service/report_service.py, app/main.py, tests/test_reports.py
+- Artifact: app/repositories/order_repo.py, tests/test_orders.py, tests/test_order_history_integrity.py, tests/tests_multiple_sub_tests.py, tests/test_order_storage.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to split orders into current and completed files, making sure that all fixtures connect properly. Also for writing tests that check that an order is never lost when moving between files. 
+- Influence: Gave code for reading both files, update_order, text fixture changes, and its own tests. 
+- Validation: Ran the full test suite and everything passed.
+- PR: #249
+
+
+Entry 22
+- Student(s): Vassilios Simeonidis
+- Artifact: app/tests, app/frontend/, app/api
+- Label: AI-REVISED
+- AI tool: chatgpt
+- Purpose: many test files and frontend files required minor changes. ai worked as a catch-all
+- Influence: ai just worked as a ctr-f for test and front end files.
+- Validation: the tests and functions were mostly unchanged. i checked the changes, and made sure it only changed the endpoint names
+                i als tested to make sure al frontend had remained functional.
+                api - just slightly modified some endpoints to include security. 
+- PR: #252
+
+
+Entry 23
+- Student(s): Vassilios Simeonidis
+- Artifact: app/security, app/tokens/ app/sercives/suth_service
+- Label: AI-assisted
+- AI tool: chatgpt
+- Purpose: assisting in understanding of front end authentication. other code was taken from tutorial.
+- Influence: ai layed out how to change multiple functions
+- Validation: double checked against tutorials from open api on securty first steps. most code was taken from here and changed slightly. tutorial: https://fastapi.tiangolo.com/tutorial/security/
+- PR: #252
+
+
+Entry 24
+- Student: Teppei Onishi
+- Artifact: app/api/routes/report_routes.py, app/services/report_service.py, app/schemas/report.py, app/main.py, tests/test_reports.py
 - Label: AI-Generated
 - AI tool: Claude Opus 5.5
 - Purpose: Used it to add revenue by restaurant and most-ordered menu item reports, and to fix the most-ordered report so it only counts received orders.
-- Influence: Gave code for the two report endpoints, the fix to skip orders that aren't received, and the tests for them.
-- Validation: Ran the new automated tests covering received-only counting, sorting, empty results, and the sign-in requirement.
-- PR: #248
+- Influence: Gave code for the two report endpoints, the fix to skip orders that aren't received, the role check, and the tests for them.
+- Validation: Ran the full test suite, including tests for received-only counting, sorting, ties, empty results, sign-in and role access.
+- PR: #
