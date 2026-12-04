@@ -326,4 +326,4 @@ Entry 30
 - Purpose: Used it to plan and connect the Edit Menu Item button on the restaurant page, which was not connected to the API.
 - Influence: Gave example code for an item dropdown that fills in the form, the edit request, keeping the chosen restaurant after a reload, rejecting a rename to a name already on the menu with 409, and tests for it.
 - Validation: Ran the full test suite, and tested editing an item's name, price and description in the browser with a restaurant account.
-- PR: #
+- PR: #290
