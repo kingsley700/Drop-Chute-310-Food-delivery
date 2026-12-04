@@ -57,7 +57,7 @@ def get_owned_order(order_id: int, owner_id: int):
 
     restaurant = restaurant_services.get_restaurant_by_id(order.restaurant_id)
     if restaurant is None or restaurant.get("owner_id") != owner_id:
-        raise HTTPException(403, "You do not have access to this order")
+        raise ForbiddenError("You do not have access to this order")
 
     return order
 
