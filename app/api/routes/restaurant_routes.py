@@ -75,6 +75,7 @@ def my_restaurants(
     responses={
         401: NOT_SIGNED_IN,
         403: {"description": "Restaurant role required"},
+        409: {"description": "This account already has a restaurant"},
         500: {"description": "The restaurant data file could not be written"},
     },
 )

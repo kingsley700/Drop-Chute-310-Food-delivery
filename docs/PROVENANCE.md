@@ -389,3 +389,14 @@ Entry 36
 - Influence: Found that the delete functions existed in the service and repository but had no API routes. Gave example code for the two documented DELETE routes with owner checks, the tests, and the frontend buttons with a confirm prompt. It also checked how carts and orders are affected by a delete, and placed the code to avoid conflicts with the error handling PR.
 - Validation: Ran the full test suite, and tested deleting items and restaurants in the browser with a restaurant account, including cancelling the confirm prompt.
 - PR: #298
+
+
+Entry 37
+- Student: Teppei Onishi
+- Artifact: app/services/restaurant_services.py, app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py, tests/test_restaurant_ownership.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan how to allow only one restaurant per account, and to find why two tests failed after my changes.
+- Influence: Gave example code for the check in create_restaurant that returns 409, the route documentation, the frontend error message, and the tests.
+- Validation: Ran the full test suite, checked /docs, and tested creating a first and second restaurant in the browser with a restaurant account.
+- PR: #

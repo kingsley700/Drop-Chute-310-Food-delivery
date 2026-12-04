@@ -74,3 +74,19 @@ def test_update_nonexistent_restaurant_returns_404():
     response = client.patch("/restaurants/22222222-2222-4222-8222-222222222222", json={"name": "X"}, headers=auth(1))
 
     assert response.status_code == 404
+
+
+# for 1 restaurant per account bugfix
+def test_second_restaurant_is_rejected():
+    response = client.post("/restaurants", json={"name": "Second Place", "cuisine": "Thai"}, headers=auth(1))
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "This account already has a restaurant"
+    assert [r["name"] for r in client.get("/restaurants/mine", headers=auth(1)).json()] == ["Pizza Place"]
+
+
+def test_can_create_again_after_deleting():
+    assert client.delete(f"/restaurants/{SAMS_RESTAURANT}", headers=auth(1)).status_code == 204
+
+    response = client.post("/restaurants", json={"name": "Second Place", "cuisine": "Thai"}, headers=auth(1))
+    assert response.status_code == 201
