@@ -49,32 +49,22 @@ def create_restaurant(restaurant: dict):
 
     return new_restaurant
 
-
-def update_restaurant_name(restaurant_id: UUID, name: str):
-    """Updates a restaurants name."""
+def update_restaurant(restaurant_id: UUID, name: str | None = None, cuisine: str | None = None):
+    """Updates a restaurant's name and cuisine in one operation."""
     restaurants = _read_data()
 
     for restaurant in restaurants:
         if restaurant["id"] == str(restaurant_id):
-            restaurant["name"] = name
+            if name is not None:
+                restaurant["name"] = name
+
+            if cuisine is not None:
+                restaurant["cuisine"] = cuisine
+
             _write_data(restaurants)
             return restaurant
 
     return None
-
-
-def update_restaurant_cuisine(restaurant_id: UUID, cuisine: str):
-    """Updates a restaurants cuisine."""
-    restaurants = _read_data()
-
-    for restaurant in restaurants:
-        if restaurant["id"] == str(restaurant_id):
-            restaurant["cuisine"] = cuisine
-            _write_data(restaurants)
-            return restaurant
-
-    return None
-
 
 def delete_restaurant(restaurant_id: UUID):
     """Deletes a restaurant."""
