@@ -295,3 +295,14 @@ Entry 27
 - Influence: Gave example code for the shared format.js, the new reports section and row builder, and reviewed my changes.
 - Validation: Checked in the browser that the reports page shows all five statuses with their counts, that order history and order details still show statuses, and that the section shows an error when the backend is stopped.
 - PR: #272
+
+
+Entry 28
+- Student: Teppei Onishi
+- Artifact: app/schemas/order.py, app/services/order_service.py, app/main.py, tests/test_order_status.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan the order status rules, so orders only move one step forward and invalid changes are rejected.
+- Influence: Gave example code for the allowed transitions, the status change function, the 409 handler and the tests. It suggested taking the new status as input so a repeated request is rejected instead of moving the order twice.
+- Validation: Ran the full test suite.
+- PR: #277
