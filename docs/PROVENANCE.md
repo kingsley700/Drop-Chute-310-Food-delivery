@@ -380,7 +380,7 @@ Entry 35
 - PR: #291
 
 
-Entry 34
+Entry 36
 - Student: Teppei Onishi
 - Artifact: app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
 - Label: AI-Generated
@@ -388,4 +388,4 @@ Entry 34
 - Purpose: Used it to plan and connect the Delete Restaurant and Delete Menu Item buttons on the restaurant page, which had no backend routes and were not connected.
 - Influence: Found that the delete functions existed in the service and repository but had no API routes. Gave example code for the two documented DELETE routes with owner checks, the tests, and the frontend buttons with a confirm prompt. It also checked how carts and orders are affected by a delete, and placed the code to avoid conflicts with the error handling PR.
 - Validation: Ran the full test suite, and tested deleting items and restaurants in the browser with a restaurant account, including cancelling the confirm prompt.
-- PR: #
+- PR: #298
