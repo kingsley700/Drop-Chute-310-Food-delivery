@@ -2,7 +2,7 @@ import json
 import pytest
 from uuid import uuid4
 from types import SimpleNamespace
-from fastapi import HTTPException
+from app.exceptions import BadRequestError
 from fastapi.testclient import TestClient
 from app.main import app
 from app.schemas.cart import Cart, CartItem
@@ -59,8 +59,7 @@ def test_create_order(setup, monkeypatch):
 
 
 def test_create_order_invalid_checkout(setup, monkeypatch):
-    monkeypatch.setattr(checkout_service, "validate_checkout",
-                        lambda id: (_ for _ in ()).throw(HTTPException(400, "Cart is empty")))
+    monkeypatch.setattr(checkout_service, "validate_checkout",lambda id: (_ for _ in ()).throw(BadRequestError("Cart is empty")))
 
     response = client.post("/order/customers/1/orders")
 
@@ -94,8 +93,7 @@ def test_failed_order_preserves_cart(setup, monkeypatch):
 
 def test_failed_checkout_preserves_cart(setup, monkeypatch):
     cart_service.add_item_to_cart(1, uuid4(), "Burger", 2)
-    monkeypatch.setattr(checkout_service, "validate_checkout",
-                        lambda id: (_ for _ in ()).throw(HTTPException(400, "Checkout failed")))
+    monkeypatch.setattr(checkout_service, "validate_checkout",lambda id: (_ for _ in ()).throw(BadRequestError("Checkout failed")))
 
     response = client.post("/order/customers/1/orders")
 

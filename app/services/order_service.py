@@ -1,12 +1,8 @@
 from uuid import uuid4
-
-from fastapi import HTTPException
-
 from app.repositories import order_repo, customer_repository
 from app.schemas.order import Order, OrderStatus
 from app.services import checkout_service, cart_service, restaurant_services
-from app.exceptions import ConflictError, NotFoundError
-
+from app.exceptions import ConflictError, NotFoundError, ForbiddenError, BadRequestError
 
 
 def create_order(customer_id: int):
@@ -14,7 +10,7 @@ def create_order(customer_id: int):
     cart = checkout_service.validate_menu_items(cart)
 
     if cart is None:
-        raise HTTPException(400, "Unable to create order")
+        raise BadRequestError("Unable to create order")
 
     customer = customer_repository.get_customer_by_id(customer_id)
     restaurant = restaurant_services.get_restaurant_by_id(cart.restaurant_id)
@@ -44,10 +40,10 @@ def get_order_by_id(customer_id: int, order_id: int):
     order = order_repo.get_order_by_id(order_id)
 
     if order is None:
-        raise HTTPException(404, "Order not found")
+        raise NotFoundError("Order not found")
 
     if order.customer_id != customer_id:
-        raise HTTPException(403, "You cannot access this order")
+        raise ForbiddenError("You cannot access this order")
 
     return order
 

@@ -368,3 +368,13 @@ Entry 34
 - Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
   a second run to ensure to errors exist.
 - PR: #294
+
+Entry 35
+- Student: Teppei Onishi
+- Artifact: frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and connect the Edit Restaurant button on the restaurant page, which was not connected to the API.
+- Influence: Gave example code for a restaurant dropdown that reuses the existing options, filling in the name and cuisine when one is chosen, and the edit request.
+- Validation: Tested editing a restaurant's name and cuisine in the browser with a restaurant account.
+- PR: #291

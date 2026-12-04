@@ -1,7 +1,12 @@
 import pytest
 from uuid import UUID
 from types import SimpleNamespace
-from fastapi import HTTPException
+from app.exceptions import (
+    NotFoundError,
+    BadRequestError,
+    ForbiddenError,
+    InvalidRequestError,
+)
 from fastapi.testclient import TestClient
 
 from app.repositories import cart_repo, customer_repository
@@ -62,23 +67,21 @@ def test_service_get_or_create_cart(setup):
     assert cart1.id == cart2.id
 
 
-@pytest.mark.parametrize("item,quantity,status", [
-    ("Salad", 1, 404),
-    ("Pizza", 1, 400),
-    ("Burger", 0, 422),
-    ("Burger", -1, 422)
+@pytest.mark.parametrize("item,quantity,error", [
+    ("Salad", 1, NotFoundError),
+    ("Pizza", 1, BadRequestError),
+    ("Burger", 0, InvalidRequestError),
+    ("Burger", -1, InvalidRequestError)
 ])
-def test_add_item_rejects_invalid_items(setup, item, quantity, status):
-    with pytest.raises(HTTPException) as e:
+def test_add_item_rejects_invalid_items(setup, item, quantity, error):
+    with pytest.raises(error):
         cart_service.add_item_to_cart(1, RESTAURANT_ID, item, quantity)
-    assert e.value.status_code == status
 
 
 def test_add_item_rejects_different_restaurant(setup):
     cart_service.add_item_to_cart(1, RESTAURANT_ID, "Burger", 1)
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(BadRequestError):
         cart_service.add_item_to_cart(1, OTHER_RESTAURANT_ID, "Burger", 1)
-    assert e.value.status_code == 400
 
 
 @pytest.mark.parametrize("action,args", [
@@ -89,9 +92,8 @@ def test_add_item_rejects_different_restaurant(setup):
 ])
 def test_deactivated_customer_rejected(setup, monkeypatch, action, args):
     monkeypatch.setattr(customer_repository, "get_customer_by_id", lambda id: SimpleNamespace(id=id, is_active=False))
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(ForbiddenError):
         action(*args)
-    assert e.value.status_code == 403
 
 
 # API tests
@@ -117,9 +119,8 @@ def test_update_cart_item_quantity(setup):
 
 @pytest.mark.parametrize("quantity", [0, -1])
 def test_update_invalid_quantity(setup, quantity):
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(InvalidRequestError):
         cart_service.update_cart_item_quantity(1, "Burger", quantity)
-    assert e.value.status_code == 422
 
 
 def test_update_cart_recalculates_totals(setup):
@@ -137,9 +138,8 @@ def test_remove_cart_item(setup):
 
 
 def test_remove_missing_cart_item(setup):
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(NotFoundError):
         cart_service.remove_cart_item(1, "Burger")
-    assert e.value.status_code == 404
 
 
 def test_clear_cart(setup):
@@ -159,6 +159,5 @@ def test_get_cart_contents(setup):
 
 
 def test_get_cart_not_found(setup):
-    with pytest.raises(HTTPException) as e:
+    with pytest.raises(NotFoundError):
         cart_service.get_cart(2)
-    assert e.value.status_code == 404

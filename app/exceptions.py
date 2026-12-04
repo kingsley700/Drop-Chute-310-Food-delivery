@@ -8,3 +8,13 @@ class AuthenticationError(Exception):
 
 class NotFoundError(Exception):
     """Raised when something that was asked for does not exist (maps to HTTP 404)."""
+
+
+class ForbiddenError(Exception):
+    """Raised when a user does not have permission to perform an action (maps to HTTP 403)."""
+
+class BadRequestError(Exception):
+    """Raised when a request cannot be processed (maps to HTTP 400)."""
+
+class InvalidRequestError(Exception):
+    """Raised when request data is invalid (maps to HTTP 422)."""
