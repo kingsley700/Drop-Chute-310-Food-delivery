@@ -16,7 +16,9 @@ def register_customer(data: CustomerCreate) -> CustomerResponse:
         email=data.email,
         hashed_password=hashed,
         delivery_address=data.delivery_address,
+        role=data.role,
     )
+
     return CustomerResponse(**customer.model_dump())
 
 def get_customer(customer_id: int) -> CustomerResponse:

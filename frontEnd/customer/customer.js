@@ -4,10 +4,30 @@ const statusElement = document.getElementById("restaurant-status");
 const restaurantList = document.getElementById("restaurant-list");
 let restaurants = [];
 
-if (!getToken()) {
-    window.location.href = "../auth/login.htm";
-}
+async function checkUserRole(role) {
+    if (!getToken()) {
+        window.location.href = "../index.html?error=Please sign in first.";
+        return false;
+    }
+    try {
+        const response = await apiFetch("/auth/me");
+        if (!response.ok) {
+            window.location.href = "../index.html?error=Your session is invalid or expired.";
+            return false;
+        }
 
+        const user = await response.json();
+        if (user.role !== role) {
+            window.location.href = "../index.html?error=You do not have permission to access this page.";
+            return false;
+        }
+
+        return true;
+    } catch (error) {
+        window.location.href = "../index.html?error=Unable to verify your account.";
+        return false;
+    }
+}
 
 async function loadRestaurants() {
     statusElement.textContent = "Loading restaurants...";
@@ -173,7 +193,7 @@ document.getElementById("clear-cart-button").addEventListener("click", () => {
 
 
 // Start page
-if (getToken()) {
+if (await checkUserRole("customer")) {
     loadRestaurants();
 }
 
