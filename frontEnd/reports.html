@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drop Chute - Reports</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="api.js"></script>
+    <script type="module" src="reports.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Reports</h1>
+    </header>
+
+    <main>
+        <button id="back-button" type="button">Back to Restaurant Management</button>
+
+        <section>
+            <h2>Revenue by Restauarant</h2>
+            <p id="revenue-status" role="status">Loading revenue...</p>
+            <table id="revenue-table" class="report-table" hidden>
+                <thead>
+                    <tr>
+                        <th>Restaurant</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Most ordered menu items</h2>
+            <p id="items-status" role="status">Loading items...</p>
+            <table id="items-table" class="report-table" hidden>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Item</th>
+                        <th>Restaurant</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

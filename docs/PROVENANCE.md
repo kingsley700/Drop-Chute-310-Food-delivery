@@ -263,3 +263,14 @@ Entry 24
 - Influence: Gave code for the two report endpoints, the fix to skip orders that aren't received, the role check, and the tests for them.
 - Validation: Ran the full test suite, including tests for received-only counting, sorting, ties, empty results, sign-in and role access.
 - PR: #254
+
+
+Entry 25
+- Student: Teppei Onishi
+- Artifact: frontEnd/reports.html, frontEnd/reports.js, frontEnd/restaurant.html
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to add a reports page showing revenue by restaurant and most-ordered menu items, reachable from the restaurant side.
+- Influence: Gave code for loading both reports into tables, the empty and error messages, shared ranks for tied items, and the sign-in redirect.
+- Validation: Tested the page in the browser with the sample data, empty data, the backend stopped, and signed out.
+- PR: #255
