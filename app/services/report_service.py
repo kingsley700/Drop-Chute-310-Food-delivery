@@ -63,4 +63,24 @@ def get_most_ordered_items():
         })
     rows.sort(key=lambda row: (-row["quantity"], row["item_name"].lower(), row["restaurant_name"].lower()))
     return rows
-        
+
+
+def get_order_status_counts():
+    """number of orders in each status, from both current and completed orders. 0 when there are none"""
+    counts = {}
+    for status in OrderStatus.all_order_status:
+        counts[status] = 0
+
+    for order in order_repo.get_orders():
+        if order.status not in counts:
+            continue
+        counts[order.status] = counts[order.status] + 1
+
+    #building rows for API
+    rows = []
+    for status in OrderStatus.all_order_status:
+        rows.append({
+            "status": status,
+            "count": counts[status]
+        })
+    return rows

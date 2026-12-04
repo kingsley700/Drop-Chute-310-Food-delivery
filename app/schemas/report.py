@@ -14,3 +14,8 @@ class MostOrderedItem(BaseModel):
     restaurant_name: str
     item_name: str
     quantity: int
+
+
+class OrderStatusCount(BaseModel):
+    status: str
+    count: int

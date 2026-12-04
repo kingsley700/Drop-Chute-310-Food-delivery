@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 
-from app.schemas.report import MostOrderedItem, RestaurantRevenue
+from app.schemas.report import MostOrderedItem, RestaurantRevenue, OrderStatusCount
 from app.services import report_service
 from app.services.auth_service import require_roles
 
@@ -32,3 +32,14 @@ def revenue_by_restaurant():
 def most_ordered_items():
     return report_service.get_most_ordered_items()
 
+
+@router.get(
+    "/order-status-counts",
+    response_model=list[OrderStatusCount],
+    summary="Order counts by status",
+    description="Read-only. Number of orders in each status, from both current and competed orders. "
+    "Every status (processing, in_progress, out_for_delivery, received, cancelled) listed, 0 when none. "
+    "Requires the reporting or admin role."
+)
+def order_status_counts():
+    return report_service.get_order_status_counts()
