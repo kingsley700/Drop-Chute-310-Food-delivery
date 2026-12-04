@@ -377,3 +377,36 @@ def test_add_duplicate_item_rejected(restaurant_file, name):
     assert read_file(restaurant_file)[0]["items"] == [
         {"name": "Can Pop", "price": 2.25, "available": True}
     ]
+
+
+  # Delete endpoints
+def test_delete_item(restaurant_file):
+    response = client.delete(
+        f"/restaurants/{GOLDEN_ISLAND_ID}/items/Can Pop", headers=auth()
+    )
+    assert response.status_code == 204
+    assert read_file(restaurant_file)[0]["items"] == []
+
+
+def test_delete_restaurant(restaurant_file):
+    response = client.delete(f"/restaurants/{CHIPOTLE_ID}", headers=auth())
+    assert response.status_code == 204
+    ids = [r["id"] for r in read_file(restaurant_file)]
+    assert str(CHIPOTLE_ID) not in ids
+    assert len(ids) == 2
+
+
+@pytest.mark.parametrize(
+    "path",
+    [f"/restaurants/{GOLDEN_ISLAND_ID}/items/Can Pop", f"/restaurants/{GOLDEN_ISLAND_ID}"],
+)
+def test_delete_requires_owner(restaurant_file, path):
+    before = read_file(restaurant_file)
+    customer_repository.create_customer(
+        "Other Owner", "other@gmail.com", "hash2", "1 Main St", role="restaurant"
+    )
+    other = {"Authorization": "Bearer " + create_access_token(2)}
+
+    assert client.delete(path, headers=other).status_code == 403
+    assert client.delete(path).status_code == 401
+    assert read_file(restaurant_file) == before

@@ -378,3 +378,14 @@ Entry 35
 - Influence: Gave example code for a restaurant dropdown that reuses the existing options, filling in the name and cuisine when one is chosen, and the edit request.
 - Validation: Tested editing a restaurant's name and cuisine in the browser with a restaurant account.
 - PR: #291
+
+
+Entry 36
+- Student: Teppei Onishi
+- Artifact: app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and connect the Delete Restaurant and Delete Menu Item buttons on the restaurant page, which had no backend routes and were not connected.
+- Influence: Found that the delete functions existed in the service and repository but had no API routes. Gave example code for the two documented DELETE routes with owner checks, the tests, and the frontend buttons with a confirm prompt. It also checked how carts and orders are affected by a delete, and placed the code to avoid conflicts with the error handling PR.
+- Validation: Ran the full test suite, and tested deleting items and restaurants in the browser with a restaurant account, including cancelling the confirm prompt.
+- PR: #298
