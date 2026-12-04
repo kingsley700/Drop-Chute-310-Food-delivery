@@ -173,7 +173,7 @@ def test_confirm_without_driver_is_rejected(files):
     assert delivery_repo.get_delivery_by_id(delivery.id).driver_confirmed is False
 
 
-@pytest.mark.parametrize("status", [DeliveryStatus.in_progress, DeliveryStatus.completed])
+@pytest.mark.parametrize("status", [DeliveryStatus.out_for_delivery, DeliveryStatus.completed])
 def test_confirm_after_delivery_started_is_rejected(files, status):
     delivery = create_delivery()
     delivery_service.assign_driver(delivery.id, 1)

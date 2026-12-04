@@ -1,23 +1,48 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.driver import DriverResponse
+from app.schemas.order import OrderResponse, OrderStatus
 
-#Delivery status values
+
+#Delivery steps, in order. A delivery moves forward one step at a time
 class DeliveryStatus:
     created = "created"
-    in_progress = "in_progress"
+    driver_assigned = "driver_assigned"
+    driver_confirmed = "driver_confirmed"
+    out_for_delivery = "out_for_delivery"
     completed = "completed"
-    all_delivery_status = [created, in_progress, completed]
+    all_delivery_status = [created, driver_assigned, driver_confirmed, out_for_delivery, completed]
+    next_status = {
+        created: driver_assigned,
+        driver_assigned: driver_confirmed,
+        driver_confirmed: out_for_delivery,
+        out_for_delivery: completed,
+    }
+    #The order status that matches each step. A delivery and its order always agree on this
+    order_status = {
+        created: OrderStatus.ready,
+        driver_assigned: OrderStatus.ready,
+        driver_confirmed: OrderStatus.ready,
+        out_for_delivery: OrderStatus.out_for_delivery,
+        completed: OrderStatus.received,
+    }
     #A delivery in one is done and doesn't block new one for its order
     finished_status = [completed]
-    #When delivery reaches one of these, driver can no longer be confirmed
-    started_status = [in_progress, completed]
+    #Once delivery reaches one of these, the driver can no longer be changed or confirmed
+    started_status = [out_for_delivery, completed]
 
 
 #Delivery creation request
 class DeliveryCreate(BaseModel):
     order_id: int
+
+
+#Delivery progress request, unknown steps are rejected with 422
+class DeliveryStatusUpdate(BaseModel):
+    status: Literal["created", "driver_assigned", "driver_confirmed", "out_for_delivery", "completed"]
 
 
 #Delivery model
@@ -40,3 +65,9 @@ class DeliveryResponse(BaseModel):
     driver_confirmed: bool
     status: str
     created_at: datetime
+
+
+#Delivery with its order and driver, for tracking
+class DeliveryDetailsResponse(DeliveryResponse):
+    order: OrderResponse
+    driver: DriverResponse | None = None

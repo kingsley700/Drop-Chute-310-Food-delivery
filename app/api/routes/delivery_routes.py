@@ -2,14 +2,62 @@ from fastapi import APIRouter, Depends
 
 from app.api.routes.restaurant_routes import NOT_SIGNED_IN
 from app.schemas.customerschema import Customer
-from app.schemas.delivery import DeliveryCreate, DeliveryResponse
+from app.schemas.delivery import DeliveryCreate, DeliveryDetailsResponse, DeliveryResponse, DeliveryStatusUpdate
 from app.schemas.driver import AssignDriverRequest
 from app.services import delivery_service, order_service
-from app.services.auth_service import require_roles
+from app.services.auth_service import get_current_customer, require_roles
 
 router = APIRouter(prefix="/deliveries", tags=["deliveries"])
+#GET /orders/{order_id}/delivery, kept here with the other delivery routes
+order_delivery_router = APIRouter(prefix="/orders", tags=["deliveries"])
 
 NOT_OWNER = {"description": "Restaurant role required, or you do not own the order's restaurant"}
+NOT_VIEWER = {"description": "You are not the order's customer or its restaurant's owner"}
+STEPS = "created -> driver_assigned -> driver_confirmed -> out_for_delivery -> completed"
+ORDER_STEPS = (
+    "The order follows the delivery: it stays ready until the delivery goes out for delivery, "
+    "becomes out_for_delivery with it, and becomes received (and moves to the completed orders) when it is completed. "
+    "Everything is checked before anything is written, so a rejected update leaves the delivery and its order unchanged."
+)
+
+
+@router.get(
+    "/{delivery_id}",
+    response_model=DeliveryDetailsResponse,
+    summary="Track a delivery",
+    description="Returns the delivery with its order, its driver (null until one is assigned) and its current step "
+    f"({STEPS}). Only the order's customer and its restaurant's owner can see it.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_VIEWER,
+        404: {"description": "Delivery not found"},
+        422: {"description": "delivery_id is not a whole number"},
+    },
+)
+def get_delivery(delivery_id: int, customer: Customer = Depends(get_current_customer)):
+    delivery = delivery_service.get_delivery(delivery_id)
+    order_service.get_viewable_order(delivery.order_id, customer.id)
+    return delivery_service.get_delivery_details(delivery)
+
+
+@order_delivery_router.get(
+    "/{order_id}/delivery",
+    response_model=DeliveryDetailsResponse,
+    summary="Track an order's delivery",
+    description="Returns the order's active delivery, or its latest one if all are completed, "
+    f"with the order, its driver (null until one is assigned) and its current step ({STEPS}). "
+    "Only the order's customer and its restaurant's owner can see it.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_VIEWER,
+        404: {"description": "Order not found, or the order has no delivery"},
+        422: {"description": "order_id is not a whole number"},
+    },
+)
+def get_order_delivery(order_id: int, customer: Customer = Depends(get_current_customer)):
+    order_service.get_viewable_order(order_id, customer.id)
+    delivery = delivery_service.get_delivery_for_order(order_id)
+    return delivery_service.get_delivery_details(delivery)
 
 
 def check_owns_delivery(delivery_id: int, customer: Customer):
@@ -48,16 +96,16 @@ def create_delivery(
     "/{delivery_id}/driver",
     response_model=DeliveryResponse,
     summary="Assign a driver to a delivery",
-    description="Assigns one of the stored drivers to a delivery. "
+    description="Assigns one of the stored drivers to a delivery and moves it to the driver_assigned step. "
     "Assigning a new driver replaces the old one and clears any earlier confirmation, "
     "so the new driver must be confirmed again. "
     "Requires the restaurant role, and the signed-in user must own the order's restaurant. "
-    "A completed delivery cannot be given a driver.",
+    "A delivery that is out for delivery or completed cannot be given a driver.",
     responses={
         401: NOT_SIGNED_IN,
         403: NOT_OWNER,
         404: {"description": "Delivery not found, or driver not found"},
-        409: {"description": "The delivery is already completed"},
+        409: {"description": "The delivery is already out for delivery or completed"},
         422: {"description": "delivery_id or driver_id is missing or not a whole number"},
     },
 )
@@ -74,7 +122,8 @@ def assign_driver(
     "/{delivery_id}/driver/confirm",
     response_model=DeliveryResponse,
     summary="Confirm the driver assigned to a delivery",
-    description="Confirms the driver currently assigned to a delivery, so it does not go out without one. "
+    description="Confirms the driver currently assigned to a delivery and moves it to the driver_confirmed step, "
+    "so it does not go out without one. "
     "Only allowed before the delivery starts. Confirming an already confirmed driver changes nothing. "
     "Requires the restaurant role, and the signed-in user must own the order's restaurant.",
     responses={
@@ -91,3 +140,52 @@ def confirm_driver(
 ):
     check_owns_delivery(delivery_id, customer)
     return delivery_service.confirm_driver(delivery_id)
+
+
+@router.patch(
+    "/{delivery_id}/status",
+    response_model=DeliveryResponse,
+    summary="Move a delivery to its next step",
+    description=f"Moves a delivery one step along {STEPS}. Skipping a step or going backwards is rejected. "
+    "Moving to driver_assigned needs an assigned driver, and moving to driver_confirmed or out_for_delivery "
+    "needs a confirmed driver (assigning and confirming a driver also move the step). " + ORDER_STEPS + " "
+    "Requires the restaurant role, and the signed-in user must own the order's restaurant.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_OWNER,
+        404: {"description": "Delivery not found, or its order not found"},
+        409: {"description": "The new step is not the delivery's next step, the delivery has no confirmed driver "
+              "to go out for delivery, or the order cannot move to the matching status"},
+        422: {"description": "status is missing or not a known delivery step, or delivery_id is not a whole number"},
+    },
+)
+def update_delivery_status(
+    delivery_id: int,
+    request: DeliveryStatusUpdate,
+    customer: Customer = Depends(require_roles("restaurant")),
+):
+    check_owns_delivery(delivery_id, customer)
+    return delivery_service.update_progress(delivery_id, request.status)
+
+
+@router.post(
+    "/{delivery_id}/complete",
+    response_model=DeliveryResponse,
+    summary="Complete a delivery",
+    description="Marks a delivery that is out for delivery as completed when it arrives. "
+    "Its order is marked received, which moves it to the completed orders and counts it in the reports. "
+    + ORDER_STEPS + " Requires the restaurant role, and the signed-in user must own the order's restaurant.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_OWNER,
+        404: {"description": "Delivery not found, or its order not found"},
+        409: {"description": "The delivery is not out for delivery, or the order cannot be marked received"},
+        422: {"description": "delivery_id is not a whole number"},
+    },
+)
+def complete_delivery(
+    delivery_id: int,
+    customer: Customer = Depends(require_roles("restaurant")),
+):
+    check_owns_delivery(delivery_id, customer)
+    return delivery_service.complete_delivery(delivery_id)

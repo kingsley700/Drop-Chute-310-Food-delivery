@@ -78,5 +78,25 @@
     "status": "processing",
     "restaurant_name": "Golden Island",
     "delivery_address": "1234im a chicken"
+  },
+  {
+    "id": 7,
+    "customer_id": 6,
+    "restaurant_id": "6fea0a67-0de0-4513-8ee3-eb10ed2535f1",
+    "items": [
+      {
+        "name": "Appie Platter",
+        "price": 30.0,
+        "quantity": 1
+      }
+    ],
+    "subtotal": 30.0,
+    "tax": 3.6,
+    "total": 33.6,
+    "transaction_id": "98eb1eb6-4789-4674-950d-ef9969c24dbd",
+    "created_at": "2026-12-04T13:36:55.481200",
+    "status": "processing",
+    "restaurant_name": "Bamboo Chopsticks",
+    "delivery_address": "RayanC@gmail.com"
   }
 ]
