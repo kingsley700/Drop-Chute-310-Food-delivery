@@ -30,13 +30,14 @@ def make_order(order_id, restaurant_id, name, status, items):
 
 
 # Pizza Place = 20 + 15 = 35, Burger Place = 24 + 11 = 35
-# Order 4 is cancelled, order 5 is processing.
+# Order 4 is cancelled, order 5 is processing, order 6 is ready.
 SAMPLE_ORDERS = [
     make_order(1, PIZZA, "Pizza Place", "received", [("Pizza", 10.0, 2)]),
     make_order(2, PIZZA, "Pizza Place", "received", [("Pizza", 10.0, 1), ("Pop", 2.5, 2)]),
     make_order(3, BURGER, "Burger Place", "received", [("Burger", 12.0, 2), ("Pop", 5.5, 2)]),
     make_order(4, BURGER, "Burger Place", "cancelled", [("Burger", 12.0, 10)]),
     make_order(5, PIZZA, "Pizza Place", "processing", [("Pizza", 10.0, 5)]),
+    make_order(6, PIZZA, "Pizza Place", "ready", [("Pizza", 10.0, 4)]),
 ]
 
 
@@ -89,7 +90,7 @@ def test_revenue_uses_recieved_only(orders_file):
 
 
 def test_revenue_sorted_high_to_low(orders_file):
-    write_orders(orders_file, SAMPLE_ORDERS + [make_order(6, PIZZA, "Pizza Place", "received", [("Pizza", 10.0, 1)])])
+    write_orders(orders_file, SAMPLE_ORDERS + [make_order(7, PIZZA, "Pizza Place", "received", [("Pizza", 10.0, 1)])])
 
     rows = client.get(REVENUE, headers=auth()).json()
 
@@ -101,7 +102,7 @@ def test_most_ordered_items_is_recieved_only(orders_file):
     rows = client.get(ITEMS, headers=auth()).json()
 
     assert [(r["item_name"], r["restaurant_name"], r["quantity"]) for r in rows] == [
-        ("Pizza", "Pizza Place", 3),    # 2 + 1; processing order 5 not counted
+        ("Pizza", "Pizza Place", 3),    # 2 + 1; processing order 5 and ready order 6 not counted
         ("Burger", "Burger Place", 2),  # cancelled order 4 not counted; tie at 2 -> item name A-Z
         ("Pop", "Burger Place", 2),     # same item name -> restaurant name A-Z
         ("Pop", "Pizza Place", 2),      # Pop kept separate per restaurant
@@ -144,6 +145,7 @@ def test_order_status_counts(orders_file):
     assert response.json() == [
         {"status": "processing", "count": 1},
         {"status": "in_progress", "count": 0},
+        {"status": "ready", "count": 1},
         {"status": "out_for_delivery", "count": 0},
         {"status": "received", "count": 3},
         {"status": "cancelled", "count": 1},
@@ -157,7 +159,7 @@ def test_order_status_can_do_0(orders_file):
 
     #every status still listed
     assert [r["status"] for r in rows] == OrderStatus.all_order_status
-    assert [r["count"] for r in rows] == [0,0,0,0,0]
+    assert [r["count"] for r in rows] == [0] * len(OrderStatus.all_order_status)
 
 
 def test_reports_are_read_only(orders_file):

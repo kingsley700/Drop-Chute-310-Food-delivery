@@ -38,7 +38,7 @@ def most_ordered_items():
     response_model=list[OrderStatusCount],
     summary="Order counts by status",
     description="Read-only. Number of orders in each status, from both current and competed orders. "
-    "Every status (processing, in_progress, out_for_delivery, received, cancelled) listed, 0 when none. "
+    "Every status (processing, in_progress, ready, out_for_delivery, received, cancelled) listed, 0 when none. "
     "Requires the reporting or admin role."
 )
 def order_status_counts():

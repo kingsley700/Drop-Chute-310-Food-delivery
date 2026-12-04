@@ -11,6 +11,7 @@ from app.api.routes import customer_routes, auth_routes
 from app.api.routes.checkout_routes import router as checkout_router
 from app.api.routes.order_routes import router as order_router
 from app.api.routes.report_routes import router as report_router
+from app.api.routes.delivery_routes import router as delivery_router
 
 app = FastAPI()
 app.include_router(order_router)
@@ -18,6 +19,7 @@ app.include_router(checkout_router)
 app.include_router(auth_routes.router)
 app.include_router(customer_routes.router)
 app.include_router(report_router)
+app.include_router(delivery_router)
 
 
 @app.exception_handler(RequestValidationError)

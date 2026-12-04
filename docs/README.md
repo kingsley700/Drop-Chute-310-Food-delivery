@@ -83,16 +83,18 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | POST | `/customers/{customer_id}/orders`                   | Place an order from the active cart                          |
 | GET | `/customers/{customer_id}/orders`                    | List the customer's orders                                   |
 | GET | `/customers/{customer_id}/orders/{order_id}`         | Get details for a specific order                             |
+| POST | `/deliveries`                                       | Create a delivery for a ready order at a restaurant you own  |
 
 ### Interactive docs
 FastAPI provides auto-generated interactive API documentation at: 
 **http://127.0.0.1:8000/docs**
 
 ### Representative Data
-Cart, Customer, Order, and Restaurant data lives at: 
+Cart, Customer, Delivery, Order, and Restaurant data lives at: 
 ```bash
 data/carts.json
 data/customers.json
+data/deliveries.json
 data/orders.json
 data/restaurants.json
 ```
