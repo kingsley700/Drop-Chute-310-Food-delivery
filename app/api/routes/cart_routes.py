@@ -107,23 +107,3 @@ def remove_cart_item_endpoint(
 )
 def clear_customer_cart(customer: Customer = Depends(get_current_customer)):
     return clear_cart(customer.id)
-
-
-# Admin endpoints
-
-@router.get(
-    "/admin/customers/{customer_id}",
-    response_model=Cart,
-    summary="Get customer's active cart",
-    description="Returns a customer's active cart. Admin access is required.",
-    responses={
-        401: {"description": "Not signed in, or the token is invalid or expired"},
-        403: {"description": "Admin role required"},
-        404: {"description": "Customer or cart not found"}
-    }
-)
-def admin_get_customer_cart(
-    customer_id: int,
-    admin: Customer = Depends(require_roles("admin"))
-):
-    return get_cart(customer_id)

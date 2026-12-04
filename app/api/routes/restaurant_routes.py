@@ -30,9 +30,6 @@ def get_own_restaurant(restaurant_id: UUID, customer: Customer):
             detail="Restaurant not found",
         )
 
-    if customer.role == "admin":
-        return restaurant
-
     if restaurant.get("owner_id") != customer.id:
         raise HTTPException(
             status_code=403,
@@ -62,13 +59,11 @@ def restaurant_list():
     description="Returns restaurants owned by the signed-in restaurant account.",
     responses={
         401: NOT_SIGNED_IN,
-        403: {"description": "Restaurant or admin role required"},
+        403: {"description": "Restaurant role required"},
     },
 )
 def my_restaurants(
-    customer: Customer = Depends(
-        require_roles("restaurant", "admin")
-    ),
+    customer: Customer = Depends(require_roles("restaurant")),
 ):
     return get_restaurants_by_owner(customer.id)
 
@@ -80,15 +75,13 @@ def my_restaurants(
     status_code=201,
     responses={
         401: NOT_SIGNED_IN,
-        403: {"description": "Restaurant or admin role required"},
+        403: {"description": "Restaurant role required"},
         500: {"description": "The restaurant data file could not be written"},
     },
 )
 def create_new_restaurant(
     restaurant: RestaurantCreate,
-    customer: Customer = Depends(
-        require_roles("restaurant", "admin")
-    ),
+    customer: Customer = Depends(require_roles("restaurant")),
 ):
     return create_restaurant(restaurant, customer.id)
 
@@ -101,15 +94,14 @@ def create_new_restaurant(
         401: NOT_SIGNED_IN,
         403: NOT_YOUR_RESTAURANT,
         404: {"description": "Restaurant not found"},
+        409: {"description": "An item with this name is already on the menu"},
         500: {"description": "The restaurant data file could not be written"},
     },
 )
 def create_new_item(
     restaurant_id: UUID,
     item: RestaurantItem,
-    customer: Customer = Depends(
-        require_roles("restaurant", "admin")
-    ),
+    customer: Customer = Depends(require_roles("restaurant")),
 ):
     get_own_restaurant(restaurant_id, customer)
 
@@ -135,9 +127,7 @@ def create_new_item(
 def update_restaurant(
     restaurant_id: UUID,
     updates: RestaurantUpdate,
-    customer: Customer = Depends(
-        require_roles("restaurant", "admin")
-    ),
+    customer: Customer = Depends(require_roles("restaurant")),
 ):
     get_own_restaurant(restaurant_id, customer)
 
@@ -171,9 +161,7 @@ def update_item(
     restaurant_id: UUID,
     item_name: str,
     updates: RestaurantItemUpdate,
-    customer: Customer = Depends(
-        require_roles("restaurant", "admin")
-    ),
+    customer: Customer = Depends(require_roles("restaurant")),
 ):
     get_own_restaurant(restaurant_id, customer)
 

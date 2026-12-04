@@ -1,6 +1,6 @@
 const SIGN_IN_PAGE = "login.html";
 
-const FIELDS = ["name", "email", "password", "delivery_address"];
+const FIELDS = ["name", "email", "password", "delivery_address", "role"];
 
 const form = document.getElementById("register-form");
 const submitButton = document.getElementById("submit-button");
@@ -28,6 +28,7 @@ function readValues() {
         email: document.getElementById("email").value.trim(),
         password: document.getElementById("password").value,
         delivery_address: document.getElementById("delivery_address").value.trim(),
+        role: document.getElementById("role").value,
     };
 }
 

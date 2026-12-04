@@ -36,7 +36,15 @@
                 <input id="delivery_address" name="delivery_address" type="text" autocomplete="street-address">
                 <p class="error" id="delivery_address-error" role="alert"></p>
             </div>
-
+            <div class="field">
+                <label for="role">User Type</label>
+                <select id="role" name="role">
+                    <option value="customer">Customer</option>
+                    <option value="restaurant">Restaurant</option>
+                    <option value="delivery">Delivery</option>
+                </select>
+                <p class="error" id="role-error" role="alert"></p>
+            </div>
             <p class="error form-error" id="form-error" role="alert"></p>
             <p class="success" id="form-success" role="status"></p>
 

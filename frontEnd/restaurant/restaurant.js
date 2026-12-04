@@ -4,7 +4,7 @@ async function loadRestaurants() {
 
     try {
         const response = await apiFetch(
-            "/restaurants"
+            "/restaurants/mine"
         );
 
         if (!response.ok) {
@@ -143,13 +143,62 @@ document.getElementById("delete-restaurant-button")
             "Restaurant delete interface selected" +
             "This operation is not connected yet.";
     });
+
+
+function itemErrorMessage(status) {
+    if (status === 403) {
+        return "You do not have access to this restaurant.";
+    }
+    if (status === 404) {
+        return "Restaurant not found.";
+    }
+    if (status === 409) {
+        return "That item is already on this restaurant's menu.";
+    }
+    if (status === 422) {
+        return "Some of the details you entered are not valid.";
+    }
+    return "Something went wrong. Please try again.";
+}
+
+
 document.getElementById("manager-item-form")
-    .addEventListener("submit", function (event) {
+    .addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        itemManagerStatus.textContent =
-            "Menu item creation interface selected" +
-            "This operation is not connected yet.";
+        if (!managerItemRestaurant.value) {
+            itemManagerStatus.textContent = "Please choose a restaurant.";
+            return;
+        }
+
+        const newItem = {
+            name: document.getElementById("manager-item-name").value.trim(),
+            price: Number(document.getElementById("manager-item-price").value),
+            description: document.getElementById("manager-item-description").value.trim() || null
+        };
+
+        try {
+            const response = await apiFetch(
+                `/restaurants/${managerItemRestaurant.value}/items`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newItem)
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                itemManagerStatus.textContent =
+                    typeof data.detail === "string" ? data.detail : "Could not add item.";
+                return;
+            }
+
+            itemManagerStatus.textContent = `Added ${data.name} to the menu.`;
+            event.target.reset();
+        } catch (error) {
+            itemManagerStatus.textContent = "Could not reach the server.";
+        }
     });
 document.getElementById("edit-item-button")
     .addEventListener("click", function () {
