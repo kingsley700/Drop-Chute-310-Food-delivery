@@ -1,4 +1,3 @@
-
 import json
 from uuid import UUID
 import pytest
@@ -145,7 +144,38 @@ def test_update_restaurant(restaurant_file):
         headers=auth(),
     )
     assert response.status_code == 200
-    assert read_file(restaurant_file)[0]["name"] == "New Name"
+    assert response.json()["name"] == "New Name"
+    assert response.json()["cuisine"] == "Japanese"
+
+    data = read_file(restaurant_file)[0]
+    assert data["name"] == "New Name"
+    assert data["cuisine"] == "Japanese"
+
+
+def test_update_restaurant_name_only(restaurant_file):
+    response = client.patch(
+        f"/restaurants/{GOLDEN_ISLAND_ID}",
+        json={"name": "New Name"},
+        headers=auth(),
+    )
+    assert response.status_code == 200
+
+    data = read_file(restaurant_file)[0]
+    assert data["name"] == "New Name"
+    assert data["cuisine"] == "Chinese"
+
+
+def test_update_restaurant_cuisine_only(restaurant_file):
+    response = client.patch(
+        f"/restaurants/{GOLDEN_ISLAND_ID}",
+        json={"cuisine": "Japanese"},
+        headers=auth(),
+    )
+    assert response.status_code == 200
+
+    data = read_file(restaurant_file)[0]
+    assert data["name"] == "Golden Island"
+    assert data["cuisine"] == "Japanese"
 
 
 def test_update_unknown_restaurant(restaurant_file):
@@ -224,11 +254,20 @@ def test_create_restaurant_repository(restaurant_file):
 
 
 def test_update_restaurant_repository(restaurant_file):
-    repo.update_restaurant_name(GOLDEN_ISLAND_ID, "New Name")
-    repo.update_restaurant_cuisine(GOLDEN_ISLAND_ID, "Japanese")
+    updated = repo.update_restaurant(
+        GOLDEN_ISLAND_ID, name="New Name", cuisine="Japanese"
+    )
+
+    assert updated["name"] == "New Name"
+    assert updated["cuisine"] == "Japanese"
+
     data = read_file(restaurant_file)[0]
     assert data["name"] == "New Name"
     assert data["cuisine"] == "Japanese"
+
+
+def test_update_unknown_restaurant_repository(restaurant_file):
+    assert repo.update_restaurant(UNKNOWN_ID, name="Unknown") is None
 
 
 def test_delete_restaurant_repository(restaurant_file):
@@ -279,10 +318,21 @@ def test_create_restaurant_service(restaurant_file):
 
 
 def test_update_restaurant_service(restaurant_file):
-    service.update_restaurant_name(GOLDEN_ISLAND_ID, "New Name")
-    service.update_restaurant_cuisine(GOLDEN_ISLAND_ID, "Japanese")
-    assert service.get_restaurant_by_id(GOLDEN_ISLAND_ID)["name"] == "New Name"
-    assert service.get_restaurant_by_id(GOLDEN_ISLAND_ID)["cuisine"] == "Japanese"
+    updated = service.update_restaurant(
+        GOLDEN_ISLAND_ID, name="New Name", cuisine="Japanese"
+    )
+
+    assert updated["name"] == "New Name"
+    assert updated["cuisine"] == "Japanese"
+
+    saved = service.get_restaurant_by_id(GOLDEN_ISLAND_ID)
+    assert saved["name"] == "New Name"
+    assert saved["cuisine"] == "Japanese"
+
+
+def test_update_unknown_restaurant_service(restaurant_file):
+    with pytest.raises(Exception):
+        service.update_restaurant(UNKNOWN_ID, name="Unknown")
 
 
 def test_delete_restaurant_service(restaurant_file):
@@ -326,4 +376,3 @@ def test_add_duplicate_item_rejected(restaurant_file, name):
     assert read_file(restaurant_file)[0]["items"] == [
         {"name": "Can Pop", "price": 2.25, "available": True}
     ]
-    

@@ -1,7 +1,6 @@
 from uuid import UUID
-
 from fastapi import APIRouter, Depends, HTTPException
-
+from app.services import restaurant_services
 from app.services.auth_service import require_roles
 from app.schemas.customerschema import Customer
 from app.services.restaurant_services import *
@@ -116,6 +115,7 @@ def create_new_item(
 
 @router.patch(
     "/{restaurant_id}",
+    response_model=Restaurant,
     summary="Update a restaurant",
     responses={
         401: NOT_SIGNED_IN,
@@ -130,21 +130,11 @@ def update_restaurant(
     customer: Customer = Depends(require_roles("restaurant")),
 ):
     get_own_restaurant(restaurant_id, customer)
-
-    try:
-        if updates.name is not None:
-            update_restaurant_name(restaurant_id, updates.name)
-
-        if updates.cuisine is not None:
-            update_restaurant_cuisine(restaurant_id, updates.cuisine)
-
-        return get_restaurant_by_id(restaurant_id)
-
-    except ValueError as error:
-        raise HTTPException(
-            status_code=404,
-            detail=str(error),
-        )
+    return restaurant_services.update_restaurant(
+        restaurant_id,
+        name=updates.name,
+        cuisine=updates.cuisine,
+    )
 
 
 @router.patch(

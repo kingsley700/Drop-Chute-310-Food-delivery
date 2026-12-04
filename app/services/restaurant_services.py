@@ -1,8 +1,7 @@
 from uuid import UUID
-
 from app.repositories import restaurant_repository
 from app.schemas.restaurantschemas import RestaurantCreate, RestaurantItem
-from app.exceptions import ConflictError
+from app.exceptions import ConflictError, NotFoundError
 
 
 def get_restaurants():
@@ -28,22 +27,14 @@ def create_restaurant(restaurant: RestaurantCreate, owner_id: int | None = None)
     return restaurant_repository.create_restaurant(data)
 
 
-def update_restaurant_name(restaurant_id: UUID, name: str):
-    """Updates a restaurants name."""
-    result = restaurant_repository.update_restaurant_name(restaurant_id, name)
-    if result is None:
-        raise ValueError("Restaurant not found")
+def update_restaurant(restaurant_id: UUID, name: str | None = None, cuisine: str | None = None):
+    """Updates a restaurant and returns the updated restaurant."""
+    restaurant = restaurant_repository.update_restaurant(restaurant_id, name, cuisine)
 
-    return result
+    if restaurant is None:
+        raise NotFoundError("Restaurant not found")
 
-
-def update_restaurant_cuisine(restaurant_id: UUID, cuisine: str):
-    """Updates a restaurants cuisine."""
-    result = restaurant_repository.update_restaurant_cuisine(restaurant_id, cuisine)
-    if result is None:
-        raise ValueError("Restaurant not found")
-
-    return result
+    return restaurant
 
 
 def delete_restaurant(restaurant_id: UUID):

@@ -64,7 +64,7 @@ def test_new_order_saves_restaurant_name_and_address(setup):
 def test_renamed_or_deleted_restaurant_does_not_change_order(setup):
     customer, restaurant_id, _ = setup
     order_id = place_order(customer.id, restaurant_id)
-    restaurant_services.update_restaurant_name(restaurant_id, "New Name")
+    restaurant_services.update_restaurant(restaurant_id, name="New Name")
 
     assert get_order(customer.id, order_id)["restaurant_name"] == "Burger Place"
     assert client.get(f"/order/customers/{customer.id}/orders").json()[0]["restaurant_name"] == "Burger Place"
