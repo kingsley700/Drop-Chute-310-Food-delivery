@@ -8,19 +8,20 @@ current_filep = "data/orders/current_orders.json"
 completed_status = [OrderStatus.received, OrderStatus.cancelled]
 
 def _read_data(path):
+    """Reads and returns JSON data from a file."""
     with open(path, "r", encoding="utf-8") as file:
         text = file.read().strip()
     return json.loads(text) if text else []
 
 
 def _write_data(path, orders):
+    """Writes orders to a JSON file."""
     with open(path, "w", encoding="utf-8") as file:
         json.dump(orders, file, indent=2)
 
 
-# Get orders, now from completed_orders and current_orders
-# if an order is in both, then orders from completed take priority.
 def get_orders():
+    """Returns all orders, prioritizing completed records when IDs overlap."""
     completed = []
     completed_ids = []
     for record in _read_data(completed_filep):
@@ -34,6 +35,7 @@ def get_orders():
 
 
 def get_order_by_id(order_id: int):
+    """Returns an order by ID, or None if it does not exist."""
     for order in get_orders():
         if order.id == order_id:
             return order
@@ -42,12 +44,13 @@ def get_order_by_id(order_id: int):
 
 
 def get_orders_by_customer(customer_id: int):
+    """Returns a customer's orders sorted from newest to oldest."""
     orders = [order for order in get_orders() if order.customer_id == customer_id]
     return sorted(orders, key=lambda order: order.created_at, reverse=True)
 
 
-# new orders go into current_orders, makes sure all ids are unique
 def create_order(order):
+    """Creates an order with a unique ID and saves it to current orders."""
     records = _read_data(current_filep)
     all_records = records + _read_data(completed_filep)
     order_id = max((record["id"] for record in all_records), default=0) + 1
@@ -59,8 +62,10 @@ def create_order(order):
     return order
 
 
-# saves a changed order, finished ones are moved to completed file, returns None if order does not exist
 def update_order(order):
+    """Updates an order, moving completed orders to the completed file.
+    Returns None if the order does not exist or cannot be updated.
+    """
     current = _read_data(current_filep)
     completed = _read_data(completed_filep)
     record = order.model_dump(mode="json")

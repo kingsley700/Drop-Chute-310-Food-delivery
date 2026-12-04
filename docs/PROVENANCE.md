@@ -307,6 +307,7 @@ Entry 28
 - Validation: Ran the full test suite.
 - PR: #277
 
+-
  Entry 29
 - Student: Teppei Onishi
 - Artifact: app/services/restaurant_services.py, app/api/routes/restaurant_routes.py, frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js, tests/test_resturaunts.py
@@ -326,3 +327,13 @@ Entry 30
 - Influence: Adjusted small comments in the ReadMe and report_routes.py to ensure they were updated
 - Validation: Ensured comments were correctly adjusted
 - PR: #278
+
+Entry 31
+- Student(s): Vassilios Simeonidis
+- Artifact: order_repo
+- Label: AI-generated
+- AI tool: chatgpt
+- Purpose: generated comments for 
+- Influence: ai wrote the comments underneath each function
+- Validation: i look at them, and edited slightly for each
+- PR: #286
