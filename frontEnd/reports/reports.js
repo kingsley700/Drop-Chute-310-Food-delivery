@@ -59,6 +59,10 @@ function itemRow(item, index, items) {
 }
 
 
+function statusCountRow(row) {
+    return makeRow([formatStatus(row.status), row.count]);
+}
+
 
 function formatPrice(price) {
     return Number(price).toLocaleString("en-CA", {
@@ -82,4 +86,7 @@ if (customerId === null) {
 
     loadReport("/reports/most-ordered-items", "items-status", "items-table",
         "No received orders yet, so there are no items to rank.", itemRow);
+
+    loadReport("/reports/order-status-counts", "status-counts-status", "status-counts-table",
+        "No orders yet, so there are no counts to show", statusCountRow);
 }

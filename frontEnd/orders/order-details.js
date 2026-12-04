@@ -94,20 +94,6 @@ function formatPrice(price) {
 }
 
 
-// helper to format labels so that in_progress looks like In Progress
-const STATUS_LABELS = {
-    processing: "Processing",
-    in_progress: "In Progress",
-    out_for_delivery: "Out for Delivery",
-    received: "Received",
-    cancelled: "Cancelled",
-};
-
-function formatStatus(status) {
-    return STATUS_LABELS[status] || status;
-}
-
-
 // Return to shopping
 document.getElementById("back-button").addEventListener("click", () => {
     window.location.href = "../customer/customer.html";
