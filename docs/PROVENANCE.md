@@ -399,4 +399,4 @@ Entry 37
 - Purpose: Used it to plan US 6.2 Task 3 against what was already merged, add an endpoint that lists orders for the signed-in owner's restaurants.
 - Influence: Gave example code for get_owner_orders, the GET/order/restaurant route and its tests, then condensed the tests and moved them into the existing order status test file. It also checked that the function still works with the one-restaurant-per-account change, since an existing account already owns two restaurants.
 - Validation: Ran the full test suite.
-- PR: #
+- PR: #301
