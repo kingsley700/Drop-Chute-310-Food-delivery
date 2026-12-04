@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from app.exceptions import NotFoundError, ConflictError
+from app.exceptions import NotFoundError, ConflictError, AuthenticationError, ForbiddenError
 from fastapi.responses import JSONResponse
 from app.api.routes.restaurant_routes import router as restaurant_router
 from app.schemas.health import HealthResponse
@@ -73,3 +73,16 @@ def not_found_handler(request: Request, exc: NotFoundError):
 @app.exception_handler(ConflictError)
 def conflict_handler(request: Request, exc: ConflictError):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+
+@app.exception_handler(AuthenticationError)
+def authentication_handler(request: Request, exc: AuthenticationError):
+    return JSONResponse(
+        status_code=401,
+        content={"detail": str(exc)},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+@app.exception_handler(ForbiddenError)
+def forbidden_handler(request: Request, exc: ForbiddenError):
+    return JSONResponse(status_code=403, content={"detail": str(exc)})

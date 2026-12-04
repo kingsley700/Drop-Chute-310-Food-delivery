@@ -2,7 +2,7 @@ from uuid import UUID
 
 from app.repositories import restaurant_repository
 from app.schemas.restaurantschemas import RestaurantCreate, RestaurantItem
-from app.exceptions import ConflictError
+from app.exceptions import ConflictError, NotFoundError
 
 
 def get_restaurants():
@@ -32,7 +32,7 @@ def update_restaurant_name(restaurant_id: UUID, name: str):
     """Updates a restaurants name."""
     result = restaurant_repository.update_restaurant_name(restaurant_id, name)
     if result is None:
-        raise ValueError("Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     return result
 
@@ -41,7 +41,7 @@ def update_restaurant_cuisine(restaurant_id: UUID, cuisine: str):
     """Updates a restaurants cuisine."""
     result = restaurant_repository.update_restaurant_cuisine(restaurant_id, cuisine)
     if result is None:
-        raise ValueError("Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     return result
 
@@ -56,7 +56,7 @@ def add_restaurant_items(restaurant_id: UUID, item: RestaurantItem):
     Item names are unique within restaurant"""
     restaurant = restaurant_repository.get_restaurant_by_id(restaurant_id)
     if restaurant is None:
-        raise ValueError("Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     new_name = item.name.strip().lower()
     for existing in restaurant.get("items", []):
@@ -67,7 +67,7 @@ def add_restaurant_items(restaurant_id: UUID, item: RestaurantItem):
         restaurant_id, item.model_dump()
     )
     if result is None:
-        raise ValueError("Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     return result
 
@@ -85,7 +85,7 @@ def update_restaurant_item(
         restaurant_id, item_name, new_name, price, description, available
     )
     if result is None:
-        raise ValueError("Restaurant or menu item not found")
+        raise NotFoundError("Restaurant or menu item not found")
 
     return result
 
@@ -94,7 +94,7 @@ def delete_restaurant_item(restaurant_id: UUID, item_name: str):
     """Deletes a menu item from a restaurant."""
     result = restaurant_repository.delete_restaurant_item(restaurant_id, item_name)
     if result is False:
-        raise ValueError("Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     return result
 
