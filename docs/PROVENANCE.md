@@ -306,3 +306,13 @@ Entry 28
 - Influence: Gave example code for the allowed transitions, the status change function, the 409 handler and the tests. It suggested taking the new status as input so a repeated request is rejected instead of moving the order twice.
 - Validation: Ran the full test suite.
 - PR: #277
+
+Entry 28
+- Student: Rayan Cooper
+- Artifact: app\api\routes\report_routes.py, app\services\delivery_service.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to overlook and ensure that all files with small relations would be updated
+- Influence: Adjusted small comments in the ReadMe and report_routes.py to ensure they were updated
+- Validation: Ensured comments were correctly adjusted
+- PR: #278

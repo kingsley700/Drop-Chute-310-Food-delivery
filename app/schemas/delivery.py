@@ -7,6 +7,9 @@ from pydantic import BaseModel, Field
 class DeliveryStatus:
     created = "created"
     all_delivery_status = [created]
+    # a delivery in one of these is done and no longer blocks a new one for its order.
+    # empty for now, later stories add delivered/cancelled here
+    finished_status = []
 
 
 #Delivery creation request
