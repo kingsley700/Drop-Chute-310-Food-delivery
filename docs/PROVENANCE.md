@@ -253,3 +253,13 @@ Entry 23
 - Validation: double checked against tutorials from open api on securty first steps. most code was taken from here and changed slightly. tutorial: https://fastapi.tiangolo.com/tutorial/security/
 - PR: #252
 
+
+Entry 24
+- Student: Teppei Onishi
+- Artifact: app/api/routes/report_routes.py, app/services/report_service.py, app/schemas/report.py, app/main.py, tests/test_reports.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to add revenue by restaurant and most-ordered menu item reports, and to fix the most-ordered report so it only counts received orders.
+- Influence: Gave code for the two report endpoints, the fix to skip orders that aren't received, the role check, and the tests for them.
+- Validation: Ran the full test suite, including tests for received-only counting, sorting, ties, empty results, sign-in and role access.
+- PR: #254
