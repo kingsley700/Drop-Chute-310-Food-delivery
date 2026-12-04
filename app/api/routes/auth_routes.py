@@ -5,7 +5,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.exceptions import AuthenticationError
 from app.schemas.auth_schema import TokenResponse
-from app.services.auth_service import login_customer
+from app.schemas.customerschema import Customer
+from app.services.auth_service import get_current_customer, login_customer
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -31,3 +32,12 @@ def login(
         access_token=token,
         token_type="bearer",
     )
+
+
+@router.get("/me")
+def get_logged_in_user(customer: Customer = Depends(get_current_customer)):
+    return {
+        "id": customer.id,
+        "email": customer.email,
+        "role": customer.role
+    }

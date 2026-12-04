@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
@@ -8,10 +9,7 @@ class CustomerCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=6, max_length=72)
     delivery_address: str = Field(..., min_length=1, max_length=200)
-
-    @field_validator(
-        "name", "delivery_address"
-    )  # To make sure name and address aren't empty
+    role: Literal["customer", "restaurant", "delivery"] = "customer"
     @classmethod
     def not_blank(cls, value: str) -> str:
         value = value.strip()
@@ -21,22 +19,13 @@ class CustomerCreate(BaseModel):
 
 
 class CustomerUpdate(BaseModel):
-    """Request body for updating an account (PATCH /customers/{id})."""
-
-    delivery_address: str = Field(..., min_length=1, max_length=200)
-
-    @field_validator("delivery_address")
-    @classmethod
-    def not_blank(cls, value: str) -> str:
-        value = value.strip()
-        if value == "":
-            raise ValueError("must not be blank")
-        return value
+    """Request body for updating a customer."""
+    name: str | None = None
+    delivery_address: str | None = None
 
 
 class Customer(BaseModel):
     """The customer as stored. Never returned to clients directly."""
-
     id: int
     name: str
     email: EmailStr
@@ -48,7 +37,6 @@ class Customer(BaseModel):
 
 class CustomerResponse(BaseModel):
     """What the API returns. No password and no hash."""
-
     id: int
     name: str
     email: EmailStr
