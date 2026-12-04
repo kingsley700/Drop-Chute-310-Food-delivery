@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from app.repositories import order_repo, customer_repository
 from app.schemas.order import Order, OrderStatus
 from app.services import checkout_service, cart_service, restaurant_services
+from app.exceptions import ConflictError, NotFoundError
 
 
 
@@ -54,3 +55,18 @@ def get_order_by_id(customer_id: int, order_id: int):
 
 def get_order_history(customer_id: int):
     return order_repo.get_orders_by_customer(customer_id)
+
+
+def change_order_status(order_id: int, new_status: str):
+    """Moves an order to its next status. Only place order status is changed"""
+    order = order_repo.get_order_by_id(order_id)
+    if order is None:
+        raise NotFoundError("Order not found")
+
+    # if moving to anything that is not next status, reject. (skipping, going backwards)
+    if OrderStatus.next_status.get(order.status) != new_status:
+        raise ConflictError(f"Cannot change order from {order.status} to {new_status}")
+
+    order.status = new_status
+    order_repo.update_order(order)
+    return order
