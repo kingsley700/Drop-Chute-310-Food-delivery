@@ -285,3 +285,13 @@ Entry 26
 - Influence: Gave example code for the report, route and tests, which I rewrote to match my other report functions.
 - Validation: Ran the full test suite. 
 - PR: #267
+
+Entry 27
+- Student: Teppei Onishi
+- Artifact: frontEnd/shared/format.js, frontEnd/reports/reports.html, frontEnd/reports/reports.js, frontEnd/orders/order-history.html, frontEnd/orders/order-history.js, frontEnd/orders/order-details.html, frontEnd/orders/order-details.js
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan showing order counts by status on the reports page, and moving the status labels into one shared file instead of copying them.
+- Influence: Gave example code for the shared format.js, the new reports section and row builder, and reviewed my changes.
+- Validation: Checked in the browser that the reports page shows all five statuses with their counts, that order history and order details still show statuses, and that the section shows an error when the backend is stopped.
+- PR: #272
