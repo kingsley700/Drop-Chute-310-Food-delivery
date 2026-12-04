@@ -274,3 +274,14 @@ Entry 25
 - Influence: Gave code for loading both reports into tables, the empty and error messages, shared ranks for tied items, and the sign-in redirect.
 - Validation: Tested the page in the browser with the sample data, empty data, the backend stopped, and signed out.
 - PR: #255
+
+
+Entry 26
+- Student: Teppei Onishi
+- Artifact: app/api/routes/report_routes.py, app/services/report_service.py, app/schemas/report.py, tests/test_reports.py
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan the order counts by status report and to review my code and tests.
+- Influence: Gave example code for the report, route and tests, which I rewrote to match my other report functions.
+- Validation: Ran the full test suite. 
+- PR: #267
