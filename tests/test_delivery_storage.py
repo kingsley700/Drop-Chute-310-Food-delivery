@@ -26,6 +26,7 @@ def test_create_delivery_saves_to_file(deliveries_file):
     assert delivery.order_id == 5
     assert delivery.status == DeliveryStatus.created
     assert delivery.driver_id is None
+    assert delivery.driver_confirmed is False
     assert [record["id"] for record in json.loads(deliveries_file.read_text())] == [1]
 
 
@@ -73,3 +74,27 @@ def test_deliveries_can_be_retrieved_after_restart(deliveries_file, monkeypatch)
     monkeypatch.setattr(delivery_repo, "filep", str(deliveries_file))
 
     assert delivery_repo.get_delivery_by_id(created.id) == created
+
+
+def test_update_delivery_saves_changes(deliveries_file):
+    delivery_repo.create_delivery(new_delivery(1))
+    second = delivery_repo.create_delivery(new_delivery(2))
+    changed = second.model_copy(update={"driver_id": 3, "driver_confirmed": True, "status": DeliveryStatus.in_progress})
+
+    assert delivery_repo.update_delivery(changed) == changed
+    assert delivery_repo.get_delivery_by_id(second.id) == changed
+    # other deliveries are left alone
+    assert delivery_repo.get_delivery_by_id(1).driver_id is None
+
+
+def test_update_unknown_delivery_returns_none(deliveries_file):
+    delivery_repo.create_delivery(new_delivery(1))
+
+    assert delivery_repo.update_delivery(new_delivery(1).model_copy(update={"id": 999})) is None
+    assert [delivery.id for delivery in delivery_repo.get_deliveries()] == [1]
+
+
+def test_old_records_without_driver_confirmed_still_load(deliveries_file):
+    deliveries_file.write_text(json.dumps([{"id": 1, "order_id": 1, "driver_id": None, "status": "created", "created_at": "2026-12-01T10:00:00"}]))
+
+    assert delivery_repo.get_delivery_by_id(1).driver_confirmed is False

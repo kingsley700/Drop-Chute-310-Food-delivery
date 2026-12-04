@@ -1,6 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from app.api.routes.restaurant_routes import NOT_SIGNED_IN
+from app.schemas.customerschema import Customer
+from app.schemas.order import OrderResponse, OrderStatusUpdate
 from app.services import order_service
-from app.schemas.order import OrderResponse
+from app.services.auth_service import require_roles
 
 router = APIRouter()
 router = APIRouter(prefix="/order", tags=["order"])
@@ -22,3 +26,28 @@ def get_order_history(customer_id: int):
 @router.get("/customers/{customer_id}/orders/{order_id}", response_model=OrderResponse)
 def get_order(customer_id: int, order_id: int):
     return order_service.get_order_by_id(customer_id, order_id)
+
+
+# Move an order to its next status
+@router.patch(
+    "/{order_id}/status",
+    response_model=OrderResponse,
+    summary="Move an order to its next status",
+    description="Moves an order one step along processing -> in_progress -> ready -> out_for_delivery -> received. "
+    "Skipping a step or going backwards is rejected. "
+    "Requires the restaurant role, and the signed-in user must own the order's restaurant.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: {"description": "Restaurant role required, or you do not own the order's restaurant"},
+        404: {"description": "Order not found"},
+        409: {"description": "The new status is not the order's next status"},
+        422: {"description": "status is missing or not a known order status"},
+    },
+)
+def change_order_status(
+    order_id: int,
+    request: OrderStatusUpdate,
+    customer: Customer = Depends(require_roles("restaurant")),
+):
+    order_service.get_owned_order(order_id, customer.id)
+    return order_service.change_order_status(order_id, request.status)

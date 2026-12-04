@@ -1,4 +1,4 @@
-
+from typing import Literal
 from uuid import UUID
 from datetime import datetime
 
@@ -17,6 +17,11 @@ class OrderStatus:
     all_order_status = [processing, in_progress, ready, out_for_delivery, received, cancelled]
     # status can only move to the next status. recieved and cancelled are 'done' so they have more
     next_status = {processing: in_progress, in_progress: ready, ready: out_for_delivery, out_for_delivery: received}
+
+
+# Order status change request, unknown statuses are rejected with 422
+class OrderStatusUpdate(BaseModel):
+    status: Literal["processing", "in_progress", "ready", "out_for_delivery", "received", "cancelled"]
 
 
 # Order creation request
