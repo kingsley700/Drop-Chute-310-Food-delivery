@@ -1,5 +1,4 @@
-from fastapi import HTTPException
-
+from app.exceptions import NotFoundError, ForbiddenError, BadRequestError, InvalidRequestError
 from app.repositories import customer_repository, cart_repo
 from app.services import restaurant_services
 
@@ -9,24 +8,24 @@ def validate_checkout(customer_id: int):
     customer = customer_repository.get_customer_by_id(customer_id)
 
     if customer is None:
-        raise HTTPException(404, "Customer not found")
+        raise NotFoundError("Customer not found")
     if not customer.is_active:
-        raise HTTPException(403, "Customer is deactivated")
+        raise ForbiddenError("Customer is deactivated")
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 
     if cart is None:
-        raise HTTPException(404, "Cart not found")
+        raise NotFoundError("Cart not found")
     if cart.status != "active":
-        raise HTTPException(400, "Cart is not active")
+        raise BadRequestError("Cart is not active")
     if not cart.items:
-        raise HTTPException(400, "Cart is empty")
+        raise BadRequestError("Cart is empty")
     if cart.restaurant_id is None:
-        raise HTTPException(400, "Cart has no restaurant")
+        raise BadRequestError("Cart has no restaurant")
 
     for item in cart.items:
         if not isinstance(item.quantity, int) or isinstance(item.quantity, bool) or item.quantity <= 0:
-            raise HTTPException(400, "Invalid quantity")
+            raise InvalidRequestError("Invalid quantity")
 
     return cart
 
@@ -36,7 +35,7 @@ def validate_menu_items(cart):
     restaurant = restaurant_services.get_restaurant_by_id(cart.restaurant_id)
 
     if restaurant is None:
-        raise HTTPException(404, "Restaurant not found")
+        raise NotFoundError("Restaurant not found")
 
     subtotal = 0
 
@@ -47,9 +46,9 @@ def validate_menu_items(cart):
         )
 
         if menu_item is None:
-            raise HTTPException(404, "Menu item not found")
+            raise NotFoundError("Menu item not found")
         if not menu_item.get("available", True):
-            raise HTTPException(400, "Menu item unavailable")
+            raise BadRequestError("Menu item unavailable")
 
         item.price = menu_item["price"]
         subtotal += item.price * item.quantity

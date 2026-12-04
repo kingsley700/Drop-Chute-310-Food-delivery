@@ -96,6 +96,8 @@ createForm.addEventListener("submit", async function (event) {
 });
 const managerItemRestaurant =
     document.getElementById("manager-item-restaurant");
+const managerRestaurantSelect =
+    document.getElementById("manager-restaurant-select");
 
 function populateManagerRestaurantOptions() {
     // Remember which restaurant was chosen so a reload does not clear it
@@ -122,6 +124,10 @@ function populateManagerRestaurantOptions() {
     if (restaurants.some(restaurant => restaurant.id === selectedId)) {
         managerItemRestaurant.value = selectedId;
     }
+    // Copy the same options into the Manage Restaurants dropdown
+    const editSelectedId = managerRestaurantSelect.value;
+    managerRestaurantSelect.innerHTML = managerItemRestaurant.innerHTML;
+    managerRestaurantSelect.value = editSelectedId;
 
     populateItemOptions();
 }
@@ -186,20 +192,56 @@ const restaurantManagerStatus =
 const itemManagerStatus =
     document.getElementById("item-manager-status");
 
-document.getElementById("manager-restaurant-form")
-    .addEventListener("submit", function (event) {
-        event.preventDefault();
+// Copies the chosen restaurant's details into the form so they can be changed
+managerRestaurantSelect.addEventListener("change", function () {
+    const restaurant = restaurants.find(
+        r => r.id === managerRestaurantSelect.value
+    );
 
-        restaurantManagerStatus.textContent =
-            "Restaurant creation interface selected" +
-            "This operation is not connected yet.";
-    });
+    document.getElementById("manager-restaurant-name").value =
+        restaurant ? restaurant.name : "";
+    document.getElementById("manager-restaurant-cuisine").value =
+        restaurant ? restaurant.cuisine : "";
+    restaurantManagerStatus.textContent = "";
+});
 
 document.getElementById("edit-restaurant-button")
-    .addEventListener("click", function () {
-        restaurantManagerStatus.textContent =
-            "Restaurant editiing interface selected" +
-            "This operation is not connected yet.";
+    .addEventListener("click", async function () {
+        const restaurantId = managerRestaurantSelect.value;
+        const name = document.getElementById("manager-restaurant-name").value.trim();
+        const cuisine = document.getElementById("manager-restaurant-cuisine").value.trim();
+
+        if (!restaurantId) {
+            restaurantManagerStatus.textContent = "Please choose a restaurant.";
+            return;
+        }
+        if (!name || !cuisine) {
+            restaurantManagerStatus.textContent = "Please enter a name and cuisine.";
+            return;
+        }
+
+        try {
+            const response = await apiFetch(
+                `/restaurants/${restaurantId}`,
+                {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: name, cuisine: cuisine })
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                restaurantManagerStatus.textContent =
+                    typeof data.detail === "string" ? data.detail : "Could not update restaurant.";
+                return;
+            }
+
+            restaurantManagerStatus.textContent = `Updated ${data.name}.`;
+            await loadRestaurants();
+        } catch (error) {
+            restaurantManagerStatus.textContent = "Could not reach the server.";
+        }
     });
 
 document.getElementById("delete-restaurant-button")

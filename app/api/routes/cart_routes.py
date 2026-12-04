@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from app.services.cart_service import *
 from app.schemas.cart import *
-from app.services.auth_service import get_current_customer, require_roles
+from app.services.auth_service import get_current_customer
 from app.schemas.customerschema import Customer
 
 router = APIRouter(prefix="/cart", tags=["cart"])
