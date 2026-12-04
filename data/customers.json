@@ -30,5 +30,14 @@
     "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$32EHTgXiZJe1bEeu+j8Q6w$Gy+gvACLQT/M5RqyfUN/YmFg4GFr/wFl+ap1k8CgISA",
     "delivery_address": "1234im a chicken",
     "is_active": true
+  },
+  {
+    "id": 6,
+    "name": "RayanC@gmail.com",
+    "email": "RayanC@gmail.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$zcDfWIxpo0K0J2YrSo0kaQ$O/ZtzkJwiFOGEK1QvOxYLP/c/JciVYvHWUDZpCQ2jIc",
+    "delivery_address": "RayanC@gmail.com",
+    "is_active": true,
+    "role": "customer"
   }
 ]

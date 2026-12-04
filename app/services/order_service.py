@@ -53,6 +53,19 @@ def get_order_by_id(customer_id: int, order_id: int):
 
 
 
+def get_owned_order(order_id: int, owner_id: int):
+    """Returns the order for its restaurant's owner. 404 if it is missing, 403 if owner_id does not own its restaurant"""
+    order = order_repo.get_order_by_id(order_id)
+    if order is None:
+        raise NotFoundError("Order not found")
+
+    restaurant = restaurant_services.get_restaurant_by_id(order.restaurant_id)
+    if restaurant is None or restaurant.get("owner_id") != owner_id:
+        raise HTTPException(403, "You do not have access to this order")
+
+    return order
+
+
 def get_order_history(customer_id: int):
     return order_repo.get_orders_by_customer(customer_id)
 
