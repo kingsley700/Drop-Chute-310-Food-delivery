@@ -358,4 +358,4 @@ Entry 33
 - Purpose: Used it to plan and connect the Edit Restaurant button on the restaurant page, which was not connected to the API.
 - Influence: Gave example code for a restaurant dropdown that reuses the existing options, filling in the name and cuisine when one is chosen, and the edit request.
 - Validation: Tested editing a restaurant's name and cuisine in the browser with a restaurant account.
-- PR: #
+- PR: #291
