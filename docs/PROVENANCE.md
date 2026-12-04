@@ -306,3 +306,14 @@ Entry 28
 - Influence: Gave example code for the allowed transitions, the status change function, the 409 handler and the tests. It suggested taking the new status as input so a repeated request is rejected instead of moving the order twice.
 - Validation: Ran the full test suite.
 - PR: #277
+
+
+Entry 23
+- Student(s): Vassilios Simeonidis
+- Artifact: order_repo
+- Label: AI-generated
+- AI tool: chatgpt
+- Purpose: generated comments for 
+- Influence: ai wrote the comments underneath each function
+- Validation: i look at them, and edited slightly for each
+-
