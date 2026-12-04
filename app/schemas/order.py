@@ -17,6 +17,8 @@ class OrderStatus:
     all_order_status = [processing, in_progress, ready, out_for_delivery, received, cancelled]
     # status can only move to the next status. recieved and cancelled are 'done' so they have more
     next_status = {processing: in_progress, in_progress: ready, ready: out_for_delivery, out_for_delivery: received}
+    # can cancel until order is receieved.
+    cancellable_status = [processing, in_progress, ready, out_for_delivery]
 
 
 # Order status change request, unknown statuses are rejected with 422
