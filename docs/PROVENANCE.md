@@ -420,4 +420,4 @@ Entry 39
 - Purpose: Used it to plan and build a page where restaurant owners see their orders and move each one to its next status.
 - Influence: Gave example code for the page using the GET /order/restaurant and PATCH /order/{order_id}/status endpoints, showing only the next status button, showed API errors and reloaded the list after a change, and sent signed-out users to the login page.
 - Validation: Tested in the browser with a restaurant account and a customer account.
-- PR: #
+- PR: #303
