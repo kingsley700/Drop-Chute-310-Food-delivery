@@ -79,7 +79,7 @@ def test_deliveries_can_be_retrieved_after_restart(deliveries_file, monkeypatch)
 def test_update_delivery_saves_changes(deliveries_file):
     delivery_repo.create_delivery(new_delivery(1))
     second = delivery_repo.create_delivery(new_delivery(2))
-    changed = second.model_copy(update={"driver_id": 3, "driver_confirmed": True, "status": DeliveryStatus.in_progress})
+    changed = second.model_copy(update={"driver_id": 3, "driver_confirmed": True, "status": DeliveryStatus.out_for_delivery})
 
     assert delivery_repo.update_delivery(changed) == changed
     assert delivery_repo.get_delivery_by_id(second.id) == changed

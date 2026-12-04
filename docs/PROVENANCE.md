@@ -412,6 +412,18 @@ Entry 38
 - Validation: Ran the full test suite.
 - PR: #301
 
+
+Entry 39
+- Student: Rayan Cooper
+- Artifact: tests\test_delivery_progress.py, tests\test_delivery_end_to_end.py, tests\test_delivery_routes.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
+- Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
+  a second run to ensure to errors exist.
+- PR: #302
+
+
 Entry 39
 - Student: Teppei Onishi
 - Artifact: frontEnd/orders/order-management.html, frontEnd/orders/order-management.js, frontEnd/restaurant/restaurant.html, docs/README.md

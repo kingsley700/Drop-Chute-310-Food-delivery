@@ -50,12 +50,14 @@ def get_restaurant_orders(customer: Customer = Depends(require_roles("restaurant
     summary="Move an order to its next status",
     description="Moves an order one step along processing -> in_progress -> ready -> out_for_delivery -> received. "
     "Skipping a step or going backwards is rejected. "
+    "While the order has an active delivery, out_for_delivery and received are set by moving the delivery instead. "
     "Requires the restaurant role, and the signed-in user must own the order's restaurant.",
     responses={
         401: NOT_SIGNED_IN,
         403: {"description": "Restaurant role required, or you do not own the order's restaurant"},
         404: {"description": "Order not found"},
-        409: {"description": "The new status is not the order's next status"},
+        409: {"description": "The new status is not the order's next status, "
+              "or the order has an active delivery that sets this status"},
         422: {"description": "status is missing or not a known order status"},
     },
 )
