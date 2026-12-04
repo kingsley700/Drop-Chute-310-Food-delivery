@@ -1,0 +1,42 @@
+[
+  {
+    "id": 3,
+    "customer_id": 1,
+    "restaurant_id": "b6a58c65-6e0f-4d3d-af12-f95af139573a",
+    "items": [
+      {
+        "name": "Bottled Water",
+        "price": 2.39,
+        "quantity": 2
+      }
+    ],
+    "subtotal": 4.78,
+    "tax": 0.57,
+    "total": 5.35,
+    "transaction_id": "92afc6f6-3fbe-489c-95b8-682a67f83df5",
+    "created_at": "2026-12-04T15:26:07.955809",
+    "status": "ready",
+    "restaurant_name": "Golden Island",
+    "delivery_address": "100 Demo Street, Kelowna"
+  },
+  {
+    "id": 4,
+    "customer_id": 1,
+    "restaurant_id": "b6a58c65-6e0f-4d3d-af12-f95af139573a",
+    "items": [
+      {
+        "name": "Shirley Temple Drink",
+        "price": 5.5,
+        "quantity": 1
+      }
+    ],
+    "subtotal": 5.5,
+    "tax": 0.66,
+    "total": 6.16,
+    "transaction_id": "78c5febc-97d6-4dff-bf3c-41cdef7ba940",
+    "created_at": "2026-12-04T15:26:08.050752",
+    "status": "processing",
+    "restaurant_name": "Golden Island",
+    "delivery_address": "100 Demo Street, Kelowna"
+  }
+]

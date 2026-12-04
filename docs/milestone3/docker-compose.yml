@@ -1,0 +1,28 @@
+#Starts the whole application: docker compose up
+#Frontend: http://localhost:5500   Backend: http://localhost:8000
+name: drop-chute
+
+services:
+  backend:
+    image: drop-chute-backend:milestone3
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/backend.Dockerfile
+    environment:
+      #Demonstration-only secret, not used anywhere else
+      JWT_SECRET_KEY: 07f7173b659518ba298cb1196a0972c4e288322a4d4dcbd4171369734067be48
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: drop-chute-frontend:milestone3
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/frontend.Dockerfile
+    #Port 5500 is the origin the backend allows (CORS), and the frontend calls the backend at 127.0.0.1:8000
+    ports:
+      - "5500:80"
+    depends_on:
+      - backend

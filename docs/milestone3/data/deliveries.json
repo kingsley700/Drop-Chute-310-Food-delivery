@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "order_id": 1,
+    "driver_id": 1,
+    "driver_confirmed": true,
+    "status": "completed",
+    "created_at": "2026-12-04T15:26:07.541566"
+  },
+  {
+    "id": 2,
+    "order_id": 2,
+    "driver_id": 2,
+    "driver_confirmed": true,
+    "status": "completed",
+    "created_at": "2026-12-04T15:26:07.812615"
+  }
+]

@@ -8,6 +8,62 @@ Lab Section:
 This repository contains Drop Chute's submission for Milestone 2. The application allows customers to register, sign in, discover restaurants, browse menus, build a shopping cart, and validate it for checkout. It also supports restaurant and menu management for restaurant users and administrators.\
 Implemented so far: a FastAPI backend with a layered architecture (Route → Service → Repository → JSON) and a plain HTML/JavaScript frontend that talks to the REST API. Customers can register, sign in with a token, view and update their account and delivery address, and deactivate their account. Account and cart routes are protected by a shared sign-in check that returns 401 for a missing, invalid or expired token and 403 for another customer's account or cart. Carts hold items from one restaurant, with subtotal, tax and total calculated by the backend, and checkout validation re-checks the customer, cart and current menu prices.\
 
+# Running with Docker (Milestone 3)
+Everything needed is in `docs/milestone3`: the two images (`backend.tar`, `frontend.tar`), their Dockerfiles, `docker-compose.yml` (with all configuration and environment variables) and the demonstration data (`data/`, built into the backend image). Only Docker (with Docker Compose) is required. Nothing has to be edited or installed.
+
+## 1. Load the images
+From `docs/milestone3`:
+```bash
+docker load -i backend.tar
+docker load -i frontend.tar
+```
+
+## 2. Start the application
+```bash
+docker compose up -d
+```
+| What | URL |
+|---|---|
+| Frontend | http://localhost:5500 |
+| Backend API | http://localhost:8000 |
+| Interactive API docs | http://localhost:8000/docs |
+
+Ports 5500 and 8000 must be free.\
+Stop with `docker compose down`. This also resets all data to the demonstration data, so every run starts the same.
+
+## 3. Log in
+Log in at **http://localhost:5500/auth/login.html**. Every account uses the password **`Password123`**.\nAfter logging in, the customer lands on the customer page. The other roles land on the home page with a "no permission" message, and use **Restaurant side** from there.
+
+| Role | Email | Can |
+|---|---|---|
+| customer | `customer@dropchute.com` | Browse restaurants, cart, checkout, order history, track deliveries |
+| restaurant | `restaurant@dropchute.com` | Owns **Golden Island**: menu, orders, deliveries |
+| delivery | `delivery@dropchute.com` | Sign in only (no delivery-role pages or actions yet) |
+| reporting | `reporting@dropchute.com` | Reports |
+| admin | `admin@dropchute.com` | Reports |
+
+The demonstration data includes 3 restaurants with menus, 3 drivers, and 4 orders from the customer at Golden Island: 2 delivered (`received`, counted in the reports), 1 `ready` for delivery, and 1 new (`processing`).
+
+## 4. Demonstration scenarios
+1. **Customer orders food:** log in as the customer, open a restaurant, add items to the cart, go to checkout and place the order. Open **Order history** to see it with the earlier orders.
+2. **Restaurant manages its menu and orders:** log in as the restaurant, then open **Restaurant side** from the home page. Edit Golden Island's menu, then open **Orders** and move order 4 from `processing` to `in_progress` to `ready`.
+3. **Delivery is tracked and completed** (API only, at http://localhost:8000/docs). Click **Authorize**, sign in with the restaurant account (email as the username), then:
+   1. `POST /deliveries` with `{"order_id": 3}`
+   2. `POST /deliveries/{delivery_id}/driver` with `{"driver_id": 1}`
+   3. `POST /deliveries/{delivery_id}/driver/confirm`
+   4. `PATCH /deliveries/{delivery_id}/status` with `{"status": "out_for_delivery"}`
+   5. Log out, authorize as the customer, and track it with `GET /orders/3/delivery`.
+   6. Authorize as the restaurant again and run `POST /deliveries/{delivery_id}/complete`. Order 3 becomes `received`.
+4. **Reports:** log in as the reporting (or admin) account, then open **Restaurant side** and **Reports** to see revenue, most ordered items and order status counts. Completed deliveries from scenario 3 are counted.
+
+## Rebuilding the images (developers)
+From `docs/milestone3`, after code changes:
+```bash
+docker compose build
+docker save -o backend.tar drop-chute-backend:milestone3
+docker save -o frontend.tar drop-chute-frontend:milestone3
+```
+
 # Setup
 ## Prerequisites
 - Python [Version [3.11.9](https://www.python.org/downloads/)]
