@@ -84,6 +84,24 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | GET | `/customers/{customer_id}/orders`                    | List the customer's orders                                   |
 | GET | `/customers/{customer_id}/orders/{order_id}`         | Get details for a specific order                             |
 | POST | `/deliveries`                                       | Create a delivery for a ready order at a restaurant you own  |
+| POST | `/deliveries/{delivery_id}/driver`                  | Assign a driver to a delivery (moves it to driver_assigned)  |
+| POST | `/deliveries/{delivery_id}/driver/confirm`          | Confirm the assigned driver (moves it to driver_confirmed)   |
+| GET | `/deliveries/{delivery_id}`                          | Track a delivery: its order, driver and current step         |
+| GET | `/orders/{order_id}/delivery`                        | Track an order's delivery                                    |
+| PATCH | `/deliveries/{delivery_id}/status`                 | Move a delivery to its next step, keeping its order in step  |
+| POST | `/deliveries/{delivery_id}/complete`                | Complete a delivery and mark its order received              |
+
+### Delivery steps
+A delivery moves one step at a time, and its order always has the matching status. Skipping a step or going backwards returns 409, and a rejected update leaves both the delivery and the order unchanged.
+
+| Delivery step      | Order status       | How it is reached                                                |
+|--------------------|--------------------|------------------------------------------------------------------|
+| `created`          | `ready`            | `POST /deliveries`                                               |
+| `driver_assigned`  | `ready`            | `POST /deliveries/{delivery_id}/driver`                          |
+| `driver_confirmed` | `ready`            | `POST /deliveries/{delivery_id}/driver/confirm`                  |
+| `out_for_delivery` | `out_for_delivery` | `PATCH /deliveries/{delivery_id}/status`, needs a confirmed driver |
+| `completed`        | `received`         | `POST /deliveries/{delivery_id}/complete`, order moves to completed orders and is counted in the reports |
+
 
 ### Interactive docs
 FastAPI provides auto-generated interactive API documentation at: 

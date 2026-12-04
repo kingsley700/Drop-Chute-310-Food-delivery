@@ -1,5 +1,6 @@
 from uuid import uuid4
-from app.repositories import order_repo, customer_repository
+from app.repositories import order_repo, customer_repository, delivery_repo
+from app.schemas.delivery import DeliveryStatus
 from app.schemas.order import Order, OrderStatus
 from app.services import checkout_service, cart_service, restaurant_services
 from app.exceptions import ConflictError, NotFoundError, ForbiddenError, BadRequestError
@@ -62,20 +63,61 @@ def get_owned_order(order_id: int, owner_id: int):
     return order
 
 
-def get_order_history(customer_id: int):
-    return order_repo.get_orders_by_customer(customer_id)
-
-
-def change_order_status(order_id: int, new_status: str):
-    """Moves an order to its next status. Only place order status is changed"""
+def get_viewable_order(order_id: int, user_id: int):
+    """Returns the order for its customer or its restaurant's owner. 404 if it is missing, 403 for anyone else"""
     order = order_repo.get_order_by_id(order_id)
     if order is None:
         raise NotFoundError("Order not found")
 
-    # if moving to anything that is not next status, reject. (skipping, going backwards)
+    if order.customer_id == user_id:
+        return order
+
+    restaurant = restaurant_services.get_restaurant_by_id(order.restaurant_id)
+    if restaurant is not None and restaurant.get("owner_id") == user_id:
+        return order
+
+    raise ForbiddenError("You do not have access to this order")
+
+
+def get_order_history(customer_id: int):
+    return order_repo.get_orders_by_customer(customer_id)
+
+
+#Set by order's delivery, so they cannot be set directly while it has one
+DELIVERY_STATUSES = [OrderStatus.out_for_delivery, OrderStatus.received]
+
+
+def change_order_status(order_id: int, new_status: str):
+    """Moves an order to its next status. While the order has an active delivery,
+    going out for delivery and being received are done through the delivery instead"""
+    order = order_repo.get_order_by_id(order_id)
+    if order is None:
+        raise NotFoundError("Order not found")
+
+    if new_status in DELIVERY_STATUSES and _has_active_delivery(order_id):
+        raise ConflictError(f"Order has a delivery, move the delivery to set the order to {new_status}")
+
+    return move_order_status(order, new_status)
+
+
+def check_next_status(order, new_status: str):
+    """ConflictError unless new_status is the order's next status (no skipping, no going backwards)"""
     if OrderStatus.next_status.get(order.status) != new_status:
         raise ConflictError(f"Cannot change order from {order.status} to {new_status}")
 
-    order.status = new_status
-    order_repo.update_order(order)
-    return order
+
+def move_order_status(order, new_status: str):
+    """Checks and saves the order's next status. Only place order status is changed"""
+    check_next_status(order, new_status)
+
+    updated = order.model_copy(update={"status": new_status})
+    if order_repo.update_order(updated) is None:
+        raise ConflictError("Order could not be updated")
+    return updated
+
+
+def _has_active_delivery(order_id: int):
+    return any(
+        delivery.status not in DeliveryStatus.finished_status
+        for delivery in delivery_repo.get_deliveries_by_order(order_id)
+    )

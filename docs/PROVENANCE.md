@@ -378,3 +378,13 @@ Entry 35
 - Influence: Gave example code for a restaurant dropdown that reuses the existing options, filling in the name and cuisine when one is chosen, and the edit request.
 - Validation: Tested editing a restaurant's name and cuisine in the browser with a restaurant account.
 - PR: #291
+
+Entry 36
+- Student: Rayan Cooper
+- Artifact: tests\test_delivery_progress.py, tests\test_delivery_end_to_end.py, tests\test_delivery_routes.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
+- Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
+  a second run to ensure to errors exist.
+- PR: #294
