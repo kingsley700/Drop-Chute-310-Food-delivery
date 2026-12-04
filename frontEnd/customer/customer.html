@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Drop Chute - Customer</title>
-    <link rel="stylesheet" href="styles.css">
-    <script src="api.js"></script>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/api.js"></script>
     <script type="module" src="customer.js"></script>
 </head>
 
@@ -18,9 +17,9 @@
 
     <main>
         <nav>
-            <a href="index.html" class="nav-button">Landing page index</a><!--This is a temp link that moves us from customer to index-->
-            <a href="restaurant.html" class="nav-button">Restaurant side</a> <!--This is a temp link that moves us from customer to restaurant-->
-            <a href="account.html">My account</a>
+            <a href="../index.html" class="nav-button">Landing page index</a><!--This is a temp link that moves us from customer to index-->
+            <a href="../restaurant/restaurant.html" class="nav-button">Restaurant side</a> <!--This is a temp link that moves us from customer to restaurant-->
+            <a href="../shared/Account.html">My account</a>
         </nav>
 
         <section id="restaurant-view" aria-labelledby="restaurant-heading">
@@ -72,7 +71,7 @@
             <button id="checkout-button" type="button">
                 Proceed to Checkout
             </button>
-            <button onclick="window.location.href='order-history.html'">
+            <button onclick="window.location.href='../orders/order-history.html'">
                 Order History
             </button>
         </section>

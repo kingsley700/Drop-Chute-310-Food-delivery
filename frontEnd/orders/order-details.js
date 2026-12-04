@@ -8,7 +8,7 @@ const items = document.getElementById("order-items");
 
 async function loadOrder() {
     if (customerId === null) {
-        window.location.href = "login.html";
+        window.location.href = "../auth/login.html";
         return;
     }
 
@@ -110,7 +110,7 @@ function formatStatus(status) {
 
 // Return to shopping
 document.getElementById("back-button").addEventListener("click", () => {
-    window.location.href = "customer.html";
+    window.location.href = "../customer/customer.html";
 });
 
 loadOrder();

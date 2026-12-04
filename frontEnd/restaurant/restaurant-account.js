@@ -1,4 +1,4 @@
-const LOGIN_PAGE = "login.html";
+const LOGIN_PAGE = "../auth/login.html";
 
 // Not signed in: go to the sign-in page
 if (getToken() === null) {
