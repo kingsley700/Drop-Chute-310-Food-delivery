@@ -348,3 +348,14 @@ Entry 32
 - Influence: Gave example code for an item dropdown that fills in the form, the edit request, keeping the chosen restaurant after a reload, rejecting a rename to a name already on the menu with 409, and tests for it.
 - Validation: Ran the full test suite, and tested editing an item's name, price and description in the browser with a restaurant account.
 - PR: #290
+
+
+Entry 33
+- Student: Teppei Onishi
+- Artifact: frontEnd/restaurant/restaurant.html, frontEnd/restaurant/restaurant.js
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and connect the Edit Restaurant button on the restaurant page, which was not connected to the API.
+- Influence: Gave example code for a restaurant dropdown that reuses the existing options, filling in the name and cuisine when one is chosen, and the edit request.
+- Validation: Tested editing a restaurant's name and cuisine in the browser with a restaurant account.
+- PR: #
