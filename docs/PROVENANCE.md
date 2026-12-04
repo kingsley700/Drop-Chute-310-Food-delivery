@@ -433,3 +433,14 @@ Entry 40
 - Influence: Gave example code for the page using the GET /order/restaurant and PATCH /order/{order_id}/status endpoints, showing only the next status button, showed API errors and reloaded the list after a change, and sent signed-out users to the login page.
 - Validation: Tested in the browser with a restaurant account and a customer account.
 - PR: #303
+
+
+Entry 41
+- Student: Teppei Onishi
+- Artifact: app/schemas/order.py, app/schemas/delivery.py, app/services/order_service.py, tests/test_order_cancel.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to update the task list to match the merged delivery work, then plan and build the cancel rule in the order service.
+- Influence: Checks that a delivery and its order always match, so cancelling an order mid-delivery would leave the delivery stuck. Suggested a cancelled delivery status that counts as finished, and gave example code for the cancellable statuses, cancel_order, and the service tests.
+- Validation: Ran the full test suite.
+- PR: #312
