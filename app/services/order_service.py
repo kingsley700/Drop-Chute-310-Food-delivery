@@ -169,3 +169,28 @@ def _get_active_delivery(order_id: int):
 
 def _has_active_delivery(order_id: int):
     return _get_active_delivery(order_id) is not None
+
+
+def cancel_restaurant_orders(restaurant_id):
+    """Cancels all active orders belonging to a restaurant."""
+    for order in order_repo.get_orders():
+        if order.restaurant_id == restaurant_id:
+            cancel_order_for_restaurant(order)
+
+
+def cancel_order_for_restaurant(order):
+    """Cancels an order and its active delivery."""
+    if order.status not in OrderStatus.cancellable_status:
+        return
+
+    delivery = _get_active_delivery(order.id)
+
+    cancelled = order.model_copy(update={"status": OrderStatus.cancelled})
+
+    if order_repo.update_order(cancelled) is None:
+        raise ConflictError("Order could not be cancelled")
+
+    if delivery is not None:
+        delivery_repo.update_delivery(delivery.model_copy(update={"status": DeliveryStatus.cancelled}))
+
+    return cancelled

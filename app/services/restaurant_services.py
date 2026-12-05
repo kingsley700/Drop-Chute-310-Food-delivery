@@ -41,7 +41,11 @@ def update_restaurant(restaurant_id: UUID, name: str | None = None, cuisine: str
 
 
 def delete_restaurant(restaurant_id: UUID):
-    """Deletes a restaurant."""
+    """Cancels current orders before deleting a restaurant."""
+    from app.services import order_service
+
+    order_service.cancel_restaurant_orders(restaurant_id)
+
     return restaurant_repository.delete_restaurant(restaurant_id)
 
 
