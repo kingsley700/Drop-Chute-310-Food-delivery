@@ -550,3 +550,14 @@ Entry 50
 - Influence: Found that pytest never collected the file because its name started with "tests_", and that all four tests failed when run because they used removed routes, the old order_repo.filep, and restaurant ids that did not exist. Gave example code that combines the fixtures into one that points every repository at temp files including the split order files, uses the current routes with a separate restaurant owner account.
 - Validation: Ran the four tests and the full test suite.
 - PR: #328
+
+
+Entry 51
+- Student: Teppei Onishi
+- Artifact: frontEnd/shared/api.js, frontEnd/shared/app.js, frontEnd/customer/customer.js, frontEnd/restaurant/restaurant.js, frontEnd/driver/driver.js
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to find why the customer and restaurant pages opened from the index without signing in while the driver page asked for login, to fix the console errors on the index page, and to check that the changes did not affect the authentication and authorization rules.
+- Influence: Found that the restaurant page had no sign-in check and the customer page sent signed-out users back to the index instead of to login. Gave example code for a shared requireRole check in api.js used by the customer, restaurant and driver pages, which goes to the login page when signed out or the session has expired and to the account's own page for the wrong role. Found that the old restaurant manager code in shared/app.js used elements the index page does not have and caused both console errors, and gave the lines to remove. Checked the backend role checks to confirm the frontend check matches them and that they are unchanged.
+- Validation: Reviewed the diff with Claude, and checked in the browser that each page goes to the login page when signed out, goes to the account's own page when signed in with another role, and loads normally with the right role. Checked that the index page shows the restaurant list with no console errors. Backend tests are unchanged and still pass.
+- PR: #
