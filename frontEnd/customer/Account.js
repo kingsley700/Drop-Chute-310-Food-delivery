@@ -89,7 +89,12 @@ deactivateButton.addEventListener("click", async function () {
             window.location.href = LOGIN_PAGE;
             return;
         }
-        pageError.textContent = errorMessageFor(response.status);
+        if (response.status === 409) {
+            // a driver still on a delivery, the server says why
+            pageError.textContent = (await response.json()).detail;
+        } else {
+            pageError.textContent = errorMessageFor(response.status);
+        }
     } catch (networkError) {
         pageError.textContent = "Could not reach the server. Check your connection and try again.";
     }
