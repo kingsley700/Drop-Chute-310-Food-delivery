@@ -124,7 +124,8 @@ def check_next_status(order, new_status: str):
 
 
 def move_order_status(order, new_status: str):
-    """Checks and saves the order's next status. Only place order status is changed"""
+    """Checks and saves the order's next status. Only place order status is moves forward
+    (other than cancel_order)"""
     check_next_status(order, new_status)
 
     updated = order.model_copy(update={"status": new_status})
@@ -133,8 +134,38 @@ def move_order_status(order, new_status: str):
     return updated
 
 
+def cancel_order(customer_id: int, order_id: int):
+    """cancels customers order while it still can be, and closes delivery.
+    delivery is closed first and put back if the order cannot be saved, so failed cancel means both stay unchanged."""
+    order = get_order_by_id(customer_id, order_id)
+
+    if order.status not in OrderStatus.cancellable_status:
+        raise ConflictError(f"Cannot cancel an order that is {order.status}")
+
+    delivery = _get_active_delivery(order_id)
+    if delivery is not None:
+        delivery_repo.update_delivery(delivery.model_copy(update={"status": DeliveryStatus.cancelled}))
+
+    cancelled = order.model_copy(update={"status": OrderStatus.cancelled})
+    try:
+        if order_repo.update_order(cancelled) is None:
+            raise ConflictError("Order could not be cancelled")
+    except Exception:
+        # put the delivery back so the order and its delivery still agree
+        if delivery is not None:
+            delivery_repo.update_delivery(delivery)
+        raise
+
+    return cancelled
+
+
+def _get_active_delivery(order_id: int):
+    """orders unfinished delivery, or None"""
+    for delivery in delivery_repo.get_deliveries_by_order(order_id):
+        if delivery.status not in DeliveryStatus.finished_status:
+            return delivery
+    return None
+
+
 def _has_active_delivery(order_id: int):
-    return any(
-        delivery.status not in DeliveryStatus.finished_status
-        for delivery in delivery_repo.get_deliveries_by_order(order_id)
-    )
+    return _get_active_delivery(order_id) is not None

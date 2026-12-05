@@ -28,6 +28,24 @@ def get_order(customer_id: int, order_id: int):
     return order_service.get_order_by_id(customer_id, order_id)
 
 
+# right now its signed in customer (/me)
+@router.post(
+    "/me/orders/{order_id}/cancel",
+    response_model=OrderResponse,
+    summary="Cancel one of your orders",
+    description="Cancels the signed-in customer's order while it is processing, in progress, ready or out for delivery, closes active delivery."
+    "Cancelled orders stay in order history and order details, requires customer role",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: {"description": "Customer role required, or the order belongs to another customer"},
+        404: {"description": "Order not found"},
+        409: {"description": "The order is already received or cancelled"},
+    },
+)
+def cancel_order(order_id: int, customer: Customer = Depends(require_roles("customer"))):
+    return order_service.cancel_order(customer.id, order_id)
+
+
 #list orders from signed in owners restaurants
 @router.get(
     "/restaurant", 

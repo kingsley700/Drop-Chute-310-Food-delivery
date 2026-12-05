@@ -443,3 +443,24 @@ Entry 41
 - Influence: ai only changed some locations and inputs
 - Validation: double checked tests, and double checked that they matched
 - PR: #314
+
+Entry 42
+- Student: Teppei Onishi
+- Artifact: app/schemas/order.py, app/schemas/delivery.py, app/services/order_service.py, tests/test_order_cancel.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to update the task list to match the merged delivery work, then plan and build the cancel rule in the order service.
+- Influence: Checks that a delivery and its order always match, so cancelling an order mid-delivery would leave the delivery stuck. Suggested a cancelled delivery status that counts as finished, and gave example code for the cancellable statuses, cancel_order, and the service tests.
+- Validation: Ran the full test suite.
+- PR: #312
+
+
+Entry 43
+- Student: Teppei Onishi
+- Artifact: app/api/routes/order_routes.py, tests/test_order_status_routes.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build the cancel order endpoint, so signed-in customers can cancel their own orders through the API.
+- Influence: Suggested the /order/me/orders/{order_id}/cancel route with the customer taken from the token, since the other customer order routes are not secured yet, and gave example code for the route and its API tests.
+- Validation: Ran the full test suite. 
+- PR: #313
