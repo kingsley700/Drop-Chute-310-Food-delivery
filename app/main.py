@@ -105,3 +105,9 @@ def bad_request_handler(request: Request, exc: BadRequestError):
 @app.exception_handler(InvalidRequestError)
 def invalid_request_handler(request: Request, exc: InvalidRequestError):
     return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+
+@app.exception_handler(OSError)
+def storage_error_handler(request: Request, exc: OSError):
+    """a json file could not be read or written, nothing saved"""
+    return JSONResponse(status_code=500, content={"detail": "Data could not be saved, please try again"})

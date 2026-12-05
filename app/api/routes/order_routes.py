@@ -29,6 +29,7 @@ NOT_YOUR_ACCOUNT = {"description": "customer_id is not the signed-in customer"}
         403: NOT_YOUR_ACCOUNT,
         404: {"description": "Cart, restaurant or menu item not found"},
         422: {"description": "A cart item has a quantity that is not a positive whole number"},
+        500: {"description": "The order could not be saved. No order is created and the cart is unchanged"},
     },
 )
 def create_order(customer_id: int, customer: CustomerAccount):

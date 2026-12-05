@@ -518,3 +518,35 @@ Entry 47
   the end result should look/come out
 - Validation: Went through the front and back end to ensure that everything works as expected and required. Signed in through multiple accounts and created some to ensure safety.
 - PR: #325
+
+Entry 48
+- Student: Teppei Onishi
+- Artifact: tests/test_unavailable_item.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check the M3 testing requirements against the existing tests, find what was missing for the unavailable menu item, and write integration tests for it.
+- Influence: Gave example code for tests, covering placing an order with an unavailable item, a cart with one unavailable item, and an item made unavailable after it was added to the cart.
+- Validation: Ran the new tests and the full test suite.
+- PR: #325
+
+
+Entry 49
+- Student: Teppei Onishi
+- Artifact: app/main.py, app/api/routes/order_routes.py, tests/test_order_creation.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check the M3 persistence failure requirements against the existing tests, and add what was missing so a failed order save is tested through the API.
+- Influence: Gave example code for an error handler that returns a JSON 500 when a data file cannot be saved, documented the 500 on the create order endpoint, and gave a test that makes the order save and the cart clear fail and checks the error, that no order is saved or shown in history, and that the cart is unchanged.
+- Validation: Ran the new test and the full test suite.
+- PR: #327
+
+
+Entry 50
+- Student: Teppei Onishi
+- Artifact: tests/test_multiple_sub_tests.py (renamed from tests/tests_multiple_sub_tests.py)
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check why the multi-step workflow tests, including the regression test that never ran, and to update them so pytest runs them and they pass.
+- Influence: Found that pytest never collected the file because its name started with "tests_", and that all four tests failed when run because they used removed routes, the old order_repo.filep, and restaurant ids that did not exist. Gave example code that combines the fixtures into one that points every repository at temp files including the split order files, uses the current routes with a separate restaurant owner account.
+- Validation: Ran the four tests and the full test suite.
+- PR: #328
