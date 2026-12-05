@@ -8,6 +8,72 @@ Lab Section:
 This repository contains Drop Chute's submission for Milestone 3. The application allows customers to register, sign in, discover restaurants, browse menus, build a shopping cart, and validate it for checkout. It also supports restaurant and menu management for restaurant users, delivery drivers, and customers
 Implemented so far: a FastAPI backend with a layered architecture (Route → Service → Repository → JSON) and a plain HTML/JavaScript frontend that talks to the REST API. Customers can register, sign in with a token, view and update their account and delivery address, and deactivate their account. Account and cart routes are protected by a shared sign-in check that returns 401 for a missing, invalid or expired token and 403 for another customer's account or cart. Carts hold items from one restaurant, with subtotal, tax and total calculated by the backend, and checkout validation re-checks the customer, cart and current menu prices.\
 
+# Running with Docker (Milestone 3)
+Only Docker (with Docker Compose) is needed. Nothing has to be installed, edited or rebuilt.
+
+`docs/milestone3` holds the release files: `backend.Dockerfile`, `frontend.Dockerfile`, `docker-compose.yml` (all configuration and environment variables are in it) and `data/` (the demonstration data, built into the backend image). The two images, `backend-m3.tar` and `frontend-m3.tar`, are attached to the `m3-release` GitHub release because they are too large for git.
+
+## 1. Load the images
+Put `backend-m3.tar` and `frontend-m3.tar` in the same folder as `docker-compose.yml`, then from that folder:
+```bash
+docker load -i backend-m3.tar
+docker load -i frontend-m3.tar
+```
+
+## 2. Start the application
+```bash
+docker compose up -d
+```
+| What | URL |
+|---|---|
+| Frontend | http://localhost:5500 |
+| Backend API | http://localhost:8000 |
+| Interactive API docs | http://localhost:8000/docs |
+
+Ports 5500 and 8000 must be free. The frontend starts once the backend is ready (a few seconds).\
+Stop with `docker compose down`. This also resets all data to the demonstration data, so every run starts the same.
+
+## 3. Sign in
+Sign in at **http://localhost:5500/auth/login.html**. Every account uses the password **`Password123`**, and each role lands on its own page.
+
+| Role | Email | Lands on | Can |
+|---|---|---|---|
+| Customer | `customer@customer.com` | Customer page | Browse restaurants, cart, checkout, order history and details (with the driver), cancel orders, My account |
+| Restaurant | `restaurant@restaurant.com` | Restaurant page | Owns all the restaurants: menus, **Orders** (move orders along, assign a driver, send out for delivery) and **Reports** |
+| Delivery (driver) | `delivery@delivery.com` (user #1) | Driver page | See the current delivery and mark it delivered |
+
+The demonstration data starts with these accounts, the restaurants and their menus, and no orders, so the reports start empty. Order times use Kelowna's time zone.
+
+## 4. Demonstration scenarios
+1. **Standard fulfillment**
+   1. Customer: open **Golden Island**, **Add to Cart** on an item, **Proceed to Checkout**, **Place Order**. The order opens as Processing.
+   2. Restaurant: **Orders**, then on the order **Move to In Progress**, **Move to Ready**, **Assign Driver** (shows the driver's name and user number) and **Send Out for Delivery**.
+   3. Driver: **Refresh** shows the order. **Mark as Delivered**.
+   4. Customer: **Order History**, **View Details** shows Received and the driver. Restaurant: **Reports** shows the revenue, the item and the order as received.
+2. **Item becomes unavailable before checkout**
+   1. Customer: add **Juice** from Golden Island to the cart.
+   2. Restaurant: on the restaurant page under **Manage Menu Items**, choose Golden Island and Juice, then **Delete Menu Item**.
+   3. Customer: **Proceed to Checkout** shows "Menu item not found" and **Place Order** stays disabled. No order is created and the cart is unchanged.
+3. **Menu price change**
+   1. Customer: **Clear Cart**, then add **Spring Roll** ($2.50).
+   2. Restaurant: under **Manage Menu Items** choose Golden Island and Spring Roll, set a new price, **Edit Menu Item**.
+   3. Customer: checkout shows the new price. The order from scenario 1 still shows Spring Roll at $2.50.
+4. **Delivery address change**
+   1. Customer: **My account**, change the delivery address, **Save address**.
+   2. Place a new order: its details show the new address. The earlier order keeps the old address.
+5. **Cancellation and invalid transitions**
+   1. Customer: open the new order (Processing), **Cancel Order**. It becomes Cancelled, and **Reports** count it as cancelled, not as revenue.
+   2. The delivered order has no **Cancel Order** button. At http://localhost:8000/docs (**Authorize** with the customer's email and password), `POST /order/me/orders/{order_id}/cancel` on it returns 409.
+   3. The **Orders** page only offers each order's next step. At `/docs` as the restaurant, `PATCH /order/{order_id}/status` that skips a step (for example `processing` to `ready`) returns 409.
+
+## Rebuilding the images (developers)
+From `docs/milestone3`, after code changes:
+```bash
+docker compose build
+docker save -o backend-m3.tar drop-chute-backend:m3
+docker save -o frontend-m3.tar drop-chute-frontend:m3
+```
+
 # Setup
 ## Prerequisites
 - Python [Version [3.11.9](https://www.python.org/downloads/)]
@@ -270,6 +336,12 @@ Drop-Chute-310-Food-delivery/
 │   ├── deliveries.json
 │   └── restaurants.json
 ├── docs/
+│   ├── milestone3/
+│   │   ├── data/
+│   │   ├── .gitignore
+│   │   ├── backend.Dockerfile
+│   │   ├── docker-compose.yml
+│   │   └── frontend.Dockerfile
 │   ├── .gitignore
 │   ├── PROVENANCE.md
 │   ├── README.md
