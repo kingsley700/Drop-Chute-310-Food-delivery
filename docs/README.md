@@ -79,7 +79,7 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | POST | `/customers/{customer_id}/cart/items`               | Add an item to the active cart                               |
 | PATCH | `/customers/{customer_id}/cart/items/{item_name}`  | Update a cart item's quantity                                |
 | DELETE | `/customers/{customer_id}/cart/items/{item_name}` | Remove an item from the active cart                          |
-| POST | `/customers/{customer_id}/checkout/validate`        | Validate the active cart against the current menu and prices |
+| POST | `/checkout/validate`                                | Validate the signed-in customer's cart and reprice it from the current menu |
 | POST | `/customers/{customer_id}/orders`                   | Place an order from the active cart                          |
 | GET | `/customers/{customer_id}/orders`                    | List the customer's orders                                   |
 | GET | `/customers/{customer_id}/orders/{order_id}`         | Get details for a specific order                             |
@@ -90,6 +90,17 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | GET | `/orders/{order_id}/delivery`                        | Track an order's delivery                                    |
 | PATCH | `/deliveries/{delivery_id}/status`                 | Move a delivery to its next step, keeping its order in step  |
 | POST | `/deliveries/{delivery_id}/complete`                | Complete a delivery and mark its order received              |
+
+### Checkout validation
+`POST /checkout/validate` checks the signed-in customer's active cart and returns it with prices taken from the current menu (not the cart). The subtotal, tax (12%) and total are recalculated and rounded to two decimals, using the same calculation as the cart. The cart itself is not changed.
+
+| Code | When                                                                                   |
+|------|----------------------------------------------------------------------------------------|
+| 200  | The cart is valid; returns it with current prices and recalculated totals              |
+| 400  | The cart is not active, is empty or has no restaurant, or a menu item is unavailable   |
+| 401  | Not signed in, the token is invalid or expired, or the account no longer exists or is deactivated |
+| 404  | No active cart, the restaurant no longer exists, or a menu item is no longer on the menu |
+| 422  | A cart item's quantity is not a positive whole number                                  |
 
 ### Delivery steps
 A delivery moves one step at a time, and its order always has the matching status. Skipping a step or going backwards returns 409, and a rejected update leaves both the delivery and the order unchanged.
