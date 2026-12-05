@@ -42,8 +42,13 @@ def test_order_moves_through_every_status(files):
     current, completed = files
     order = create_order()
 
-    for status in (OrderStatus.in_progress, OrderStatus.ready, OrderStatus.out_for_delivery, OrderStatus.received):
+    for status in (OrderStatus.in_progress, OrderStatus.ready):
         assert order_service.change_order_status(order.id, status).status == status
+        assert saved_status(order.id) == status
+
+    # the delivery moves it the rest of the way
+    for status in (OrderStatus.out_for_delivery, OrderStatus.received):
+        order = order_service.move_order_status(order_repo.get_order_by_id(order.id), status)
         assert saved_status(order.id) == status
 
     # received orders are moved to the completed file

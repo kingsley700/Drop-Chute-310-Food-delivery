@@ -197,6 +197,16 @@ def test_two_assigns_at_once_never_share_a_driver(setup, monkeypatch):
 
 
 # Restaurant sends the order out
+def test_order_cannot_go_out_without_a_driver(setup):
+    order = ready_order()
+
+    response = client.patch(f"/order/{order.id}/status", json={"status": "out_for_delivery"}, headers=auth(OWNER))
+
+    assert response.status_code == 409
+    assert order_status(order.id) == OrderStatus.ready
+    assert delivery_repo.get_deliveries_by_order(order.id) == []
+
+
 def test_owner_sends_order_out_for_delivery(setup):
     order = ready_order()
     delivery = assign(order.id).json()
