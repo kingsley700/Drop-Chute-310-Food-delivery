@@ -74,6 +74,9 @@ function displayOrders(orders, restaurants) {
         const orderStatus = document.createElement("p");
         orderStatus.textContent = `Status: ${formatStatus(order.status)}`;
 
+        const driver = document.createElement("p");
+        driver.textContent = formatDriver(order.delivery);
+
         const button = document.createElement("button");
         button.textContent = "View Details";
         button.addEventListener("click", () => {
@@ -85,6 +88,7 @@ function displayOrders(orders, restaurants) {
         section.appendChild(date);
         section.appendChild(total);
         section.appendChild(orderStatus);
+        section.appendChild(driver);
         section.appendChild(button);
 
         history.appendChild(section);

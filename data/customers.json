@@ -39,5 +39,23 @@
     "delivery_address": "RayanC@gmail.com",
     "is_active": true,
     "role": "customer"
+  },
+  {
+    "id": 7,
+    "name": "Driver@gmail.com",
+    "email": "Driver@gmail.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$ENA/OLgBWSlqcIj7ZhYiDg$g4waOPK66kba+FuisQpkCx7otABldV73hHmiPry8NeI",
+    "delivery_address": "Driver@gmail.com",
+    "is_active": true,
+    "role": "delivery"
+  },
+  {
+    "id": 8,
+    "name": "Student@gmail.com",
+    "email": "Student@gmail.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$L2CgZyRSNnTmLUi492U+RQ$ZmzcsfcUMUb+vcDLLXEgi1u7uMOeqL/vJOXUjsCRYmo",
+    "delivery_address": "Student@gmail.com",
+    "is_active": true,
+    "role": "customer"
   }
 ]

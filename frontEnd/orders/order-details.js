@@ -60,6 +60,8 @@ function displayOrder(order, restaurant) {
     document.getElementById("order-address").textContent =
         `Delivery address: ${order.delivery_address || "Not recorded"}`;
 
+    document.getElementById("order-driver").textContent = formatDriver(order.delivery);
+
     document.getElementById("order-status-label").textContent =
         `Status: ${formatStatus(order.status)}`;
 

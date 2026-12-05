@@ -74,3 +74,15 @@ class DeliveryResponse(BaseModel):
 class DeliveryDetailsResponse(DeliveryResponse):
     order: OrderResponse
     driver: DriverResponse | None = None
+
+
+#An order's delivery step and driver, shown with the order to its customer and restaurant
+class OrderDeliveryInfo(BaseModel):
+    id: int
+    status: str
+    driver: DriverResponse | None = None
+
+
+#Order with its current delivery (null when it has none)
+class TrackedOrderResponse(OrderResponse):
+    delivery: OrderDeliveryInfo | None = None

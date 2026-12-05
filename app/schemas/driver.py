@@ -1,18 +1,16 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
-# Driver model, phone number is a string so leading zeros + and dashes are kept
+# A driver is an active account with the delivery role. id is the account id
 class Driver(BaseModel):
     id: int
-    name: str = Field(min_length=1)
-    phone_number: str = Field(min_length=1)
+    name: str
 
 
 # Driver response
 class DriverResponse(BaseModel):
     id: int
     name: str
-    phone_number: str
 
 
 # Assign driver request

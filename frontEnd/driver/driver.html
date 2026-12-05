@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drop Chute - Driver</title>
+    <link rel="stylesheet" href="../shared/styles.css">
+    <script src="../shared/api.js"></script>
+    <script src="../shared/format.js"></script>
+    <script src="driver.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>Driver</h1>
+    </header>
+
+    <main>
+        <nav>
+            <a href="../index.html" class="nav-button">Landing page index</a>
+            <a href="../shared/Account.html" class="nav-button">My account</a>
+            <button id="sign-out-button" type="button">Sign out</button>
+        </nav>
+
+        <h2>Current Delivery</h2>
+        <p id="driver-status" role="status">Loading your delivery...</p>
+        <p id="driver-error" class="error" role="alert"></p>
+
+        <section id="delivery-details" hidden>
+            <h3 id="delivery-order-number"></h3>
+            <p id="delivery-restaurant"></p>
+            <p id="delivery-address"></p>
+            <p id="delivery-step"></p>
+
+            <h3>Items</h3>
+            <ul id="delivery-items"></ul>
+            <p id="delivery-total"></p>
+
+            <button id="delivered-button" type="button" hidden>Mark as Delivered</button>
+            <p id="delivery-note"></p>
+        </section>
+
+        <button id="refresh-button" type="button">Refresh</button>
+    </main>
+</body>
+
+</html>

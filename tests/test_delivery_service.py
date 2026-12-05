@@ -6,13 +6,14 @@ import pytest
 from app.exceptions import ConflictError, NotFoundError
 from app.repositories import delivery_repo, driver_repo, order_repo
 from app.schemas.delivery import DeliveryStatus
+from app.schemas.driver import Driver
 from app.schemas.order import Order, OrderStatus
 from app.services import delivery_service
 
 
 DRIVERS = [
-    {"id": 1, "name": "Vassi", "phone_number": "100-000-0000"},
-    {"id": 2, "name": "Teppei", "phone_number": "999-999-9999"},
+    {"id": 1, "name": "Vassi"},
+    {"id": 2, "name": "Teppei"},
 ]
 
 
@@ -21,15 +22,13 @@ def files(tmp_path, monkeypatch):
     current = tmp_path / "current_orders.json"
     completed = tmp_path / "completed_orders.json"
     deliveries = tmp_path / "deliveries.json"
-    drivers = tmp_path / "drivers.json"
     for path in (current, completed, deliveries):
         path.write_text("[]")
-    drivers.write_text(json.dumps(DRIVERS))
 
     monkeypatch.setattr(order_repo, "current_filep", str(current))
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
     monkeypatch.setattr(delivery_repo, "filep", str(deliveries))
-    monkeypatch.setattr(driver_repo, "filep", str(drivers))
+    monkeypatch.setattr(driver_repo, "get_drivers", lambda: [Driver(**driver) for driver in DRIVERS])
 
 
 def create_order(status=OrderStatus.ready):
