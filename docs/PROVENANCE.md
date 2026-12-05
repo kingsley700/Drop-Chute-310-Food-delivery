@@ -497,3 +497,14 @@ Entry 45
 - Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
   a second run to ensure to errors exist.
 - PR: #319
+
+
+Entry 46
+- Student: Teppei Onishi
+- Artifact: tests/test_unavailable_item.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check the M3 testing requirements against the existing tests, find what was missing for the unavailable menu item, and write integration tests for it.
+- Influence: Gave example code for tests, covering placing an order with an unavailable item, a cart with one unavailable item, and an item made unavailable after it was added to the cart.
+- Validation: Ran the new tests and the full test suite.
+- PR: #325
