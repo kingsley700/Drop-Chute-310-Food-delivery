@@ -519,3 +519,14 @@ Entry 47
 - Influence: Gave example code for an error handler that returns a JSON 500 when a data file cannot be saved, documented the 500 on the create order endpoint, and gave a test that makes the order save and the cart clear fail and checks the error, that no order is saved or shown in history, and that the cart is unchanged.
 - Validation: Ran the new test and the full test suite.
 - PR: #327
+
+
+Entry 48
+- Student: Teppei Onishi
+- Artifact: tests/test_multiple_sub_tests.py (renamed from tests/tests_multiple_sub_tests.py)
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check why the multi-step workflow tests, including the regression test that never ran, and to update them so pytest runs them and they pass.
+- Influence: Found that pytest never collected the file because its name started with "tests_", and that all four tests failed when run because they used removed routes, the old order_repo.filep, and restaurant ids that did not exist. Gave example code that combines the fixtures into one that points every repository at temp files including the split order files, uses the current routes with a separate restaurant owner account.
+- Validation: Ran the four tests and the full test suite.
+- PR: #328
