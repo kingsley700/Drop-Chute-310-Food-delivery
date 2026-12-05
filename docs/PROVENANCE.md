@@ -465,4 +465,4 @@ Entry 43
 - Purpose: Used it to plan and build the cancel button on the order details page, so customers can cancel an eligible order from the frontend.
 - Influence: Gave example code for a Cancel Order button that only shows for cancellable statuses (one list in the page matching the backend's cancellable statuses), asks the customer to confirm, and reloads the order so the new status and the button stay correct.
 - Validation: Tested in the browser as a customer.
-- PR: #
+- PR: #315
