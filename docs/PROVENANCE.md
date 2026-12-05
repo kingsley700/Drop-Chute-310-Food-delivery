@@ -521,7 +521,7 @@ Entry 47
 - PR: #327
 
 
-Entry 50
+Entry 48
 - Student: Teppei Onishi
 - Artifact: tests/test_multiple_sub_tests.py (renamed from tests/tests_multiple_sub_tests.py)
 - Label: AI-Generated
