@@ -128,5 +128,10 @@ document.getElementById("sign-out-button").addEventListener("click", () => {
     window.location.href = "../auth/login.html";
 });
 
-loadCurrentDelivery();
-setInterval(loadCurrentDelivery, REFRESH_MS);
+requireRole("delivery").then(user => {
+    if (!user) {
+        return;
+    }
+    loadCurrentDelivery();
+    setInterval(loadCurrentDelivery, REFRESH_MS);
+});
