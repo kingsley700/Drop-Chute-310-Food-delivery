@@ -58,40 +58,91 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 
 # API Endpoints
 
-| Method | Path                                              | Description                                                  |
-|--------|---------------------------------------------------|--------------------------------------------------------------|
-| GET | `/`                                                  | Return the API welcome message                               |
-| GET | `/health`                                            | Return the API health status                                 |
-| POST | `/auth/login`                                       | Sign in and return an access token                           |
-| POST | `/customers`                                        | Register a new customer                                      |
-| GET | `/customers/{customer_id}`                           | View your account details                                    |
-| PATCH | `/customers/{customer_id}`                         | Update your delivery address                                 |
-| POST | `/customers/{customer_id}/deactivate`               | Deactivate your account                                      |
-| GET | `/restaurants`                                       | List all restaurants and their menus                         |
-| GET | `/restaurants/mine`                                  | List restaurants owned by the signed-in customer             |
-| POST | `/CreateRestaurant`                                 | Create a restaurant owned by the signed-in customer          |
-| POST | `/restaurants/{restaurant_id}/items`                | Add a menu item to a restaurant you own                      |
-| PATCH | `/restaurants/{restaurant_id}`                     | Update a restaurant you own                                  |
-| PATCH | `/restaurants/{restaurant_id}/items/{item_name}`   | Update a menu item at a restaurant you own                   |
-| GET | `/customers/{customer_id}/cart`                      | Get the customer's active cart                               |
-| POST | `/customers/{customer_id}/cart`                     | Create or retrieve the customer's active cart                |
-| DELETE | `/customers/{customer_id}/cart`                   | Clear the customer's active cart                             |
-| POST | `/customers/{customer_id}/cart/items`               | Add an item to the active cart                               |
-| PATCH | `/customers/{customer_id}/cart/items/{item_name}`  | Update a cart item's quantity                                |
-| DELETE | `/customers/{customer_id}/cart/items/{item_name}` | Remove an item from the active cart                          |
-| POST | `/checkout/validate`                                | Validate the signed-in customer's cart and reprice it from the current menu |
-| POST | `/order/customers/{customer_id}/orders`             | Place an order from your cart (signed-in customer only)      |
-| GET | `/order/customers/{customer_id}/orders`              | List your orders (signed-in customer only)                   |
-| GET | `/order/customers/{customer_id}/orders/{order_id}`   | Get one of your orders (signed-in customer only)             |
-| POST | `/deliveries`                                       | Create a delivery for a ready order at a restaurant you own  |
-| POST | `/deliveries/{delivery_id}/driver`                  | Assign a driver to a delivery (moves it to driver_assigned)  |
-| POST | `/deliveries/{delivery_id}/driver/confirm`          | Confirm the assigned driver (moves it to driver_confirmed)   |
-| GET | `/deliveries/{delivery_id}`                          | Track a delivery: its order, driver and current step         |
-| GET | `/orders/{order_id}/delivery`                        | Track an order's delivery                                    |
-| PATCH | `/deliveries/{delivery_id}/status`                 | Move a delivery to its next step, keeping its order in step  |
-| POST | `/deliveries/{delivery_id}/complete`                | Complete a delivery and mark its order received              |
-| POST | `/orders/{order_id}/delivery/driver`                | Assign the first available driver to a ready order you own   |
-| GET | `/deliveries/me/current`                             | The signed-in driver's current delivery, or null             |
+## Default
+
+| Method | Path      | Description                      |
+|--------|-----------|----------------------------------|
+| GET    | `/`       | Return the API welcome message   |
+| GET    | `/health` | Return the API health status     |
+
+## Auth
+
+| Method | Path          | Description                          |
+|--------|---------------|--------------------------------------|
+| POST   | `/auth/token` | Sign in and return an access token   |
+| GET    | `/auth/me`    | Get the currently signed-in user     |
+
+## Customers
+
+| Method | Path                         | Description                    |
+|--------|------------------------------|--------------------------------|
+| POST   | `/customers`                 | Register a new customer        |
+| GET    | `/customers/me`              | View your account details      |
+| PATCH  | `/customers/me`              | Update your delivery address   |
+| POST   | `/customers/me/deactivate`   | Deactivate your account        |
+
+## Restaurants
+
+| Method | Path                                             | Description                                         |
+|--------|--------------------------------------------------|-----------------------------------------------------|
+| GET    | `/restaurants`                                   | List all restaurants and their menus                |
+| POST   | `/restaurants`                                   | Create a restaurant owned by the signed-in customer |
+| GET    | `/restaurants/mine`                              | List restaurants owned by the signed-in customer    |
+| PATCH  | `/restaurants/{restaurant_id}`                   | Update a restaurant you own                         |
+| DELETE | `/restaurants/{restaurant_id}`                   | Delete a restaurant you own                         |
+| POST   | `/restaurants/{restaurant_id}/items`             | Add a menu item to a restaurant you own             |
+| PATCH  | `/restaurants/{restaurant_id}/items/{item_name}` | Update a menu item at a restaurant you own          |
+| DELETE | `/restaurants/{restaurant_id}/items/{item_name}` | Delete a menu item from a restaurant you own        |
+
+## Cart
+
+| Method | Path                    | Description                                      |
+|--------|-------------------------|--------------------------------------------------|
+| GET    | `/cart`                 | Get the signed-in customer's active cart         |
+| POST   | `/cart`                 | Create or retrieve the customer's active cart    |
+| DELETE | `/cart`                 | Clear the customer's active cart                 |
+| POST   | `/cart/items`           | Add an item to the active cart                   |
+| PATCH  | `/cart/items/{item_name}` | Update a cart item's quantity                  |
+| DELETE | `/cart/items/{item_name}` | Remove an item from the active cart            |
+
+## Checkout
+
+| Method | Path                 | Description                                                                 |
+|--------|----------------------|-----------------------------------------------------------------------------|
+| POST   | `/checkout/validate` | Validate the signed-in customer's cart and reprice it from the current menu |
+
+## Orders
+
+| Method | Path                                              | Description                                              |
+|--------|---------------------------------------------------|----------------------------------------------------------|
+| POST   | `/order/customers/{customer_id}/orders`           | Place an order from your cart (signed-in customer only)  |
+| GET    | `/order/customers/{customer_id}/orders`           | List your orders (signed-in customer only)               |
+| GET    | `/order/customers/{customer_id}/orders/{order_id}`| Get one of your orders (signed-in customer only)         |
+| POST   | `/order/me/orders/{order_id}/cancel`              | Cancel one of your orders                                |
+| GET    | `/order/restaurant`                               | List orders from your restaurants                        |
+| PATCH  | `/order/{order_id}/status`                        | Move an order to its next status                         |
+
+## Deliveries
+
+| Method | Path                                       | Description                                                  |
+|--------|--------------------------------------------|--------------------------------------------------------------|
+| GET    | `/deliveries/me/current`                   | The signed-in driver's current delivery, or null             |
+| GET    | `/deliveries/{delivery_id}`                | Track a delivery: its order, driver and current step         |
+| POST   | `/deliveries`                              | Create a delivery for a ready order at a restaurant you own  |
+| POST   | `/deliveries/{delivery_id}/driver`         | Assign a driver to a delivery (moves it to driver_assigned)  |
+| POST   | `/deliveries/{delivery_id}/driver/confirm` | Confirm the assigned driver (moves it to driver_confirmed)   |
+| PATCH  | `/deliveries/{delivery_id}/status`         | Move a delivery to its next step, keeping its order in step  |
+| POST   | `/deliveries/{delivery_id}/complete`       | Complete a delivery and mark its order received              |
+| POST   | `/orders/{order_id}/delivery/driver`       | Assign the first available driver to a ready order you own   |
+| GET    | `/orders/{order_id}/delivery`              | Track an order's delivery                                    |
+
+## Reports
+
+| Method | Path                           | Description                |
+|--------|--------------------------------|----------------------------|
+| GET    | `/reports/revenue`             | Revenue by restaurant      |
+| GET    | `/reports/most-ordered-items`  | Most-ordered menu items    |
+| GET    | `/reports/order-status-counts` | Order counts by status     |
 
 ### Checkout validation
 `POST /checkout/validate` checks the signed-in customer's active cart and returns it with prices taken from the current menu (not the cart). The subtotal, tax (12%) and total are recalculated and rounded to two decimals, using the same calculation as the cart. The cart itself is not changed.
@@ -159,7 +210,8 @@ Cart, Customer, Delivery, Order, and Restaurant data lives at:
 data/carts.json
 data/customers.json
 data/deliveries.json
-data/orders.json
+data/orders/current_orders.json
+data/orders/completed_orders.json
 data/restaurants.json
 ```
 
