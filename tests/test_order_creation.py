@@ -184,6 +184,28 @@ def test_failed_cart_clear_removes_the_new_order(setup, monkeypatch):
     assert cart_service.get_cart(setup.alice.id) == cart_before
 
 
+# A failed save through the API returns an error, and no order is created
+@pytest.mark.parametrize("failing", ["order_save", "cart_clear"])
+def test_failed_save_returns_error_and_creates_no_order(setup, monkeypatch, failing):
+    cart_before = setup.fill_cart(setup.alice)
+
+    def broken(*args, **kwargs):
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        if failing == "order_save":
+            patch.setattr(order_repo.json, "dump", broken)
+        else:
+            patch.setattr(cart_service, "clear_cart", broken)
+        response = client.post(orders_url(setup.alice.id), headers=auth(setup.alice.id))
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Data could not be saved, please try again"}
+    assert setup.saved_orders() == []
+    assert client.get(orders_url(setup.alice.id), headers=auth(setup.alice.id)).json() == []
+    assert cart_service.get_cart(setup.alice.id) == cart_before
+
+
 # Double submit
 def test_submitting_twice_creates_one_order(setup):
     setup.fill_cart(setup.alice)
@@ -275,7 +297,7 @@ def test_missing_order_returns_404(setup):
 
 # API documentation
 @pytest.mark.parametrize("method, url, codes", [
-    ("post", "/order/customers/{customer_id}/orders", {"200", "400", "401", "403", "404", "422"}),
+    ("post", "/order/customers/{customer_id}/orders", {"200", "400", "401", "403", "404", "422", "500"}),
     ("get", "/order/customers/{customer_id}/orders", {"200", "401", "403"}),
     ("get", "/order/customers/{customer_id}/orders/{order_id}", {"200", "401", "403", "404"}),
 ])
