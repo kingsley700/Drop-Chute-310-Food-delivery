@@ -20,6 +20,11 @@ let restaurants = [];
 let restaurantId = null;
 
 
+document.getElementById("sign-out-button").addEventListener("click", function () {
+    clearToken();
+    window.location.href = LOGIN_PAGE;
+});
+
 // A 401 on a request that carried a token means it is no longer valid
 function sessionEnded() {
     clearToken();

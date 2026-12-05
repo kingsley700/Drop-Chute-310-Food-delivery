@@ -97,4 +97,24 @@ deactivateButton.addEventListener("click", async function () {
     deactivateButton.disabled = false;
 });
 
+// drivers go back to the driver page instead of the restaurant list
+async function setBackLink() {
+    try {
+        const response = await apiFetch("/auth/me");
+        if (response.ok && (await response.json()).role === "delivery") {
+            const backLink = document.getElementById("back-link");
+            backLink.href = "../driver/driver.html";
+            backLink.textContent = "Back to driver page";
+        }
+    } catch (networkError) {
+        // keep the default link
+    }
+}
+
+document.getElementById("sign-out-button").addEventListener("click", function () {
+    clearToken();
+    window.location.href = LOGIN_PAGE;
+});
+
 loadAccount();
+setBackLink();

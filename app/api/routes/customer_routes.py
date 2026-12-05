@@ -8,9 +8,12 @@ from app.schemas.customerschema import (
     CustomerResponse,
     CustomerUpdate,
 )
-from app.services import customer_services
+from app.services import customer_services, delivery_service
 
 router = APIRouter(prefix="/customers", tags=["customer"])
+
+# customers and drivers manage their own account here
+ACCOUNT_ROLES = ("customer", "delivery")
 
 
 @router.post(
@@ -41,13 +44,13 @@ def register_customer(data: CustomerCreate):
     responses={
         200: {"description": "The customer's account details. No password or hash."},
         401: {"description": "Not signed in, or the sign-in has expired."},
-        403: {"description": "Customer role required."},
+        403: {"description": "Customer or delivery role required."},
     },
 )
 def get_my_customer(
-    customer: Customer = Depends(require_roles("customer"))
+    customer: Customer = Depends(require_roles(*ACCOUNT_ROLES))
 ):
-    """Returns the signed-in customer's own account details."""
+    """Returns the signed-in account's own details."""
     return customer_services.get_customer(customer.id)
 
 
@@ -58,16 +61,16 @@ def get_my_customer(
     responses={
         200: {"description": "The updated account details."},
         401: {"description": "Not signed in, or the sign-in has expired."},
-        403: {"description": "Customer role required."},
+        403: {"description": "Customer or delivery role required."},
         404: {"description": "The account does not exist."},
         422: {"description": "The delivery address is blank or too long."},
     },
 )
 def update_my_customer(
     data: CustomerUpdate,
-    customer: Customer = Depends(require_roles("customer")),
+    customer: Customer = Depends(require_roles(*ACCOUNT_ROLES)),
 ):
-    """Changes the signed-in customer's delivery address."""
+    """Changes the signed-in account's delivery address."""
     return customer_services.update_customer(customer.id, data)
 
 
@@ -80,13 +83,16 @@ def update_my_customer(
             "description": "Account deactivated. The account and its history are kept."
         },
         401: {"description": "Not signed in, or the sign-in has expired."},
-        403: {"description": "Customer role required."},
+        403: {"description": "Customer or delivery role required."},
         404: {"description": "The account does not exist."},
+        409: {"description": "A driver cannot deactivate while on an unfinished delivery."},
     },
 )
 def deactivate_my_customer(
-    customer: Customer = Depends(require_roles("customer"))
+    customer: Customer = Depends(require_roles(*ACCOUNT_ROLES))
 ):
-    """Deactivates the signed-in customer's own account. The account is kept, not deleted."""
+    """Deactivates the signed-in account. The account is kept, not deleted."""
+    if customer.role == "delivery" and delivery_service.get_driver_active_delivery(customer.id):
+        raise ConflictError("Finish your current delivery before deactivating your account")
     customer_services.deactivate_customer(customer.id)
     return Response(status_code=204)

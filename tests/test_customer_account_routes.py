@@ -4,7 +4,8 @@ from datetime import datetime, timedelta, timezone
 import jwt
 
 from app.main import app
-from app.repositories import customer_repository
+from app.repositories import customer_repository, delivery_repo
+from app.schemas.delivery import Delivery
 from app.tokens import create_access_token, SECRET_KEY, ALGORITHM
 
 client = TestClient(app)
@@ -97,3 +98,42 @@ def test_expired_token_returns401():
     assert client.get("/customers/me", headers=headers).status_code==401
     assert client.patch("/customers/me", json={"delivery_address": "99 New Road"}, headers=headers).status_code==401
     assert client.post("/customers/me/deactivate", headers=headers).status_code==401
+
+# Drivers use the same account page
+@pytest.fixture
+def driver(tmp_path, monkeypatch):
+    monkeypatch.setattr(delivery_repo, "filep", str(tmp_path / "deliveries.json"))
+    (tmp_path / "deliveries.json").write_text("[]", encoding="utf-8")
+    return customer_repository.create_customer("Dana Driver", "dana@gmail.com", "hash3", "4 Depot St", role="delivery")
+
+
+def test_driver_can_view_and_edit_own_account(driver):
+    assert client.get("/customers/me", headers=auth(driver.id)).json()["name"] == "Dana Driver"
+
+    response = client.patch("/customers/me", json={"delivery_address": "8 New St"}, headers=auth(driver.id))
+
+    assert response.status_code == 200
+    assert response.json()["delivery_address"] == "8 New St"
+
+
+def test_driver_can_deactivate_when_not_delivering(driver):
+    assert client.post("/customers/me/deactivate", headers=auth(driver.id)).status_code == 204
+    assert customer_repository.get_customer_by_id(driver.id).is_active is False
+
+
+def test_driver_cannot_deactivate_during_a_delivery(driver):
+    delivery = delivery_repo.create_delivery(Delivery(id=0, order_id=1, driver_id=driver.id, status="out_for_delivery"))
+
+    response = client.post("/customers/me/deactivate", headers=auth(driver.id))
+
+    assert response.status_code == 409
+    assert customer_repository.get_customer_by_id(driver.id).is_active is True
+    assert delivery_repo.get_delivery_by_id(delivery.id).driver_id == driver.id
+
+
+def test_restaurant_account_cannot_use_customer_account_routes():
+    owner = customer_repository.create_customer("Ron Owner", "ron@gmail.com", "hash4", "5 St", role="restaurant")
+
+    assert client.get("/customers/me", headers=auth(owner.id)).status_code == 403
+    assert client.patch("/customers/me", json={"delivery_address": "x"}, headers=auth(owner.id)).status_code == 403
+    assert client.post("/customers/me/deactivate", headers=auth(owner.id)).status_code == 403
