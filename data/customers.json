@@ -1,62 +1,29 @@
 [
   {
     "id": 1,
-    "name": "Test Customer",
-    "email": "test@example.com",
-    "hashed_password": "testpassword",
-    "delivery_address": "123 Main Street",
-    "is_active": true
-  },
-  {
-    "id": 3,
-    "name": "Rayan",
-    "email": "Rayan@gmail.com",
-    "hashed_password": "$2b$12$CuyVnOvLKedCxFOiM0PKEu4h4XcXcGeDvtyH8TXWSfImJs308avza",
-    "delivery_address": "Rayanville",
-    "is_active": true
-  },
-  {
-    "id": 4,
-    "name": "asd",
-    "email": "a@a.a",
-    "hashed_password": "$2b$12$2EGGCgGkJ/SVSafZ8sT3T.ZeVLtTZfwQ3W/sbbJ9nWxqz.PcJizHy",
-    "delivery_address": "asd",
-    "is_active": true
-  },
-  {
-    "id": 5,
-    "name": "vassilios.simeonidi@gmail.com",
-    "email": "vassilios.simeonidi@gmail.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$32EHTgXiZJe1bEeu+j8Q6w$Gy+gvACLQT/M5RqyfUN/YmFg4GFr/wFl+ap1k8CgISA",
-    "delivery_address": "1234im a chicken",
-    "is_active": true,
-    "role":"restaurant"
-  },
-  {
-    "id": 6,
-    "name": "RayanC@gmail.com",
-    "email": "RayanC@gmail.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$zcDfWIxpo0K0J2YrSo0kaQ$O/ZtzkJwiFOGEK1QvOxYLP/c/JciVYvHWUDZpCQ2jIc",
-    "delivery_address": "RayanC@gmail.com",
-    "is_active": true,
-    "role": "customer"
-  },
-  {
-    "id": 7,
-    "name": "Driver@gmail.com",
-    "email": "Driver@gmail.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$ENA/OLgBWSlqcIj7ZhYiDg$g4waOPK66kba+FuisQpkCx7otABldV73hHmiPry8NeI",
-    "delivery_address": "Driver@gmail.com",
+    "name": "delivery@delivery.com",
+    "email": "delivery@delivery.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$6/GzwcGjQUvoVP0XJYmoBA$b2l0cVes4Fm8ZeNtKqER6r2R4Mv6iGZ9ky9kWc7K1HM",
+    "delivery_address": "delivery@delivery.com",
     "is_active": true,
     "role": "delivery"
   },
   {
-    "id": 8,
-    "name": "Student@gmail.com",
-    "email": "Student@gmail.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$L2CgZyRSNnTmLUi492U+RQ$ZmzcsfcUMUb+vcDLLXEgi1u7uMOeqL/vJOXUjsCRYmo",
-    "delivery_address": "Student@gmail.com",
+    "id": 2,
+    "name": "customer@customer.com",
+    "email": "customer@customer.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$uIhSz5VKr2T6CwhT5SqVeg$44rqbv7JfTXrHOEXwNqsO7ts9wRGOUwSzCf2mE0TNL0",
+    "delivery_address": "customer@customer.com",
     "is_active": true,
     "role": "customer"
+  },
+  {
+    "id": 3,
+    "name": "restaurant@restaurant.com",
+    "email": "restaurant@restaurant.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$4hZWwrGTWE+If4N5kp+4ng$BS7Y4ZB3zroDMyVNYeWN6mMR8d1D9Xj5qsOXSYUXD8E",
+    "delivery_address": "restaurant",
+    "is_active": true,
+    "role": "restaurant"
   }
 ]
