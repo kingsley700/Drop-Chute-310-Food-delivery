@@ -13,14 +13,20 @@ Only Docker (with Docker Compose) is needed. Nothing has to be installed, edited
 
 `docs/milestone3` holds the release files: `backend.Dockerfile`, `frontend.Dockerfile`, `docker-compose.yml` (all configuration and environment variables are in it) and `data/` (the demonstration data, built into the backend image). The two images, `backend-m3.tar` and `frontend-m3.tar`, are attached to the `m3-release` GitHub release because they are too large for git.
 
-## 1. Load the images
+## Change File Directory
+Change directory to docs/milestone3, by using this command
+```bash
+cd docs/milestone3
+```
+
+## 2. Load the images
 Put `backend-m3.tar` and `frontend-m3.tar` in the same folder as `docker-compose.yml`, then from that folder:
 ```bash
 docker load -i backend-m3.tar
 docker load -i frontend-m3.tar
 ```
 
-## 2. Start the application
+## 3. Start the application
 ```bash
 docker compose up -d
 ```
@@ -33,7 +39,7 @@ docker compose up -d
 Ports 5500 and 8000 must be free. The frontend starts once the backend is ready (a few seconds).\
 Stop with `docker compose down`. This also resets all data to the demonstration data, so every run starts the same.
 
-## 3. Sign in
+## 4. Sign in
 Sign in at **http://localhost:5500/auth/login.html**. Every account uses the password **`Password123`**, and each role lands on its own page.
 
 | Role | Email | Lands on | Can |
@@ -44,7 +50,7 @@ Sign in at **http://localhost:5500/auth/login.html**. Every account uses the pas
 
 The demonstration data starts with these accounts, the restaurants and their menus, and no orders, so the reports start empty. Order times use Kelowna's time zone.
 
-## 4. Demonstration scenarios
+## 5. Demonstration scenarios
 1. **Standard fulfillment**
    1. Customer: open **Golden Island**, **Add to Cart** on an item, **Proceed to Checkout**, **Place Order**. The order opens as Processing.
    2. Restaurant: **Orders**, then on the order **Move to In Progress**, **Move to Ready**, **Assign Driver** (shows the driver's name and user number) and **Send Out for Delivery**.
