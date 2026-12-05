@@ -475,3 +475,15 @@ Entry 43
 - Influence: Gave example code for a Cancel Order button that only shows for cancellable statuses (one list in the page matching the backend's cancellable statuses), asks the customer to confirm, and reloads the order so the new status and the button stay correct.
 - Validation: Tested in the browser as a customer.
 - PR: #315
+
+
+Entry 44
+- Student: Rayan Cooper
+- Artifact: tests\test_checkout.py, docs\README.md
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used to write appropriate tests, alongside formatting and correcting what was added to the README.
+- Influence: Wrote certain tests and corrected errors I'd made in certain parts. I verified that the README was correct and no
+  major changes were issued that required adjusting.
+- Validation: Read over the modified tests and understood where I'd gone wrong, as well as checking the AI's tests
+- PR: #318

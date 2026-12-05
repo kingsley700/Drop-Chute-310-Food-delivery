@@ -1,16 +1,13 @@
-from app.exceptions import NotFoundError, ForbiddenError, BadRequestError, InvalidRequestError
-from app.repositories import customer_repository, cart_repo
-from app.services import restaurant_services
+from app.exceptions import NotFoundError, BadRequestError, InvalidRequestError
+from app.repositories import cart_repo
+from app.services import cart_service, restaurant_services, pricing_service
 
 
 # Validate checkout
 def validate_checkout(customer_id: int):
-    customer = customer_repository.get_customer_by_id(customer_id)
-
-    if customer is None:
-        raise NotFoundError("Customer not found")
-    if not customer.is_active:
-        raise ForbiddenError("Customer is deactivated")
+    """Checks the customer and their active cart. Raises 404/403 for the customer,
+    404/400 for the cart and 422 for an invalid quantity."""
+    cart_service.validate_customer(customer_id)
 
     cart = cart_repo.get_cart_by_customer(customer_id)
 
@@ -24,7 +21,7 @@ def validate_checkout(customer_id: int):
         raise BadRequestError("Cart has no restaurant")
 
     for item in cart.items:
-        if not isinstance(item.quantity, int) or isinstance(item.quantity, bool) or item.quantity <= 0:
+        if not pricing_service.is_valid_quantity(item.quantity):
             raise InvalidRequestError("Invalid quantity")
 
     return cart
@@ -32,12 +29,12 @@ def validate_checkout(customer_id: int):
 
 # Validate menu items and update prices
 def validate_menu_items(cart):
+    """Checks every cart item against the restaurant's current menu, replaces the
+    cart prices with the menu prices and recalculates the subtotal, tax and total."""
     restaurant = restaurant_services.get_restaurant_by_id(cart.restaurant_id)
 
     if restaurant is None:
         raise NotFoundError("Restaurant not found")
-
-    subtotal = 0
 
     for item in cart.items:
         menu_item = next(
@@ -51,10 +48,5 @@ def validate_menu_items(cart):
             raise BadRequestError("Menu item unavailable")
 
         item.price = menu_item["price"]
-        subtotal += item.price * item.quantity
 
-    cart.subtotal = round(subtotal, 2)
-    cart.tax = round(subtotal * 0.12, 2)
-    cart.total = round(cart.subtotal + cart.tax, 2)
-
-    return cart
+    return pricing_service.apply_totals(cart)
