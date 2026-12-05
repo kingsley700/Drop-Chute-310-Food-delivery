@@ -35,7 +35,6 @@ def get_revenue_by_restaurant(owner_id):
     for restaurant in restaurants:
         rid = str(restaurant["id"])
         restaurant_ids[rid] = restaurant["id"]
-        revenue[rid] = 0
         names[rid] = restaurant["name"]
 
     for order in _sort_oldest_first(restaurant_ids):

@@ -433,3 +433,13 @@ Entry 40
 - Influence: Gave example code for the page using the GET /order/restaurant and PATCH /order/{order_id}/status endpoints, showing only the next status button, showed API errors and reloaded the list after a change, and sent signed-out users to the login page.
 - Validation: Tested in the browser with a restaurant account and a customer account.
 - PR: #303
+
+Entry 41
+- Student(s): Vassilios Simeonidis
+- Artifact: tests/test_reports.py. 
+- Label: AI-REVISED
+- AI tool: chatgpt
+- Purpose: changed the endpoint names in the testing files, as well as some function input outputs
+- Influence: ai only changed some locations and inputs
+- Validation: double checked tests, and double checked that they matched
+- PR: #314
