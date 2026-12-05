@@ -1,0 +1,38 @@
+#Starts the whole application: docker compose up -d
+#Frontend: http://localhost:5500   Backend: http://localhost:8000
+name: drop-chute
+
+services:
+  backend:
+    image: drop-chute-backend:m3
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/backend.Dockerfile
+    environment:
+      #Demonstration-only secret, not used anywhere else
+      JWT_SECRET_KEY: 9c4b1e7f0a2d4c6e8b3f5a7d9e1c3b5a7f9d2e4c6b8a0f1e3d5c7b9a2e4f6d8c
+      JWT_ALGORITHM: HS256
+      #Long enough that an evaluation is not signed out part way through
+      ACCESS_TOKEN_EXPIRE_MINUTES: "240"
+      #Order times are saved in local time, so use Kelowna's time zone instead of UTC
+      TZ: America/Vancouver
+    ports:
+      - "8000:8000"
+    #Healthy once the API answers, so the frontend only starts after the backend is ready
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    image: drop-chute-frontend:m3
+    build:
+      context: ../..
+      dockerfile: docs/milestone3/frontend.Dockerfile
+    #The backend only accepts pages from port 5500 (CORS), and the pages call the backend at 127.0.0.1:8000
+    ports:
+      - "5500:80"
+    depends_on:
+      backend:
+        condition: service_healthy

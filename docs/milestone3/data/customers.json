@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "delivery@delivery.com",
+    "email": "delivery@delivery.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$LwX8CFio8b/GB12HI7at/Q$zipPJUyauIiUweifRAir8TWJsxx9pGLpQHfn9mkZW9c",
+    "delivery_address": "delivery@delivery.com",
+    "is_active": true,
+    "role": "delivery"
+  },
+  {
+    "id": 2,
+    "name": "customer@customer.com",
+    "email": "customer@customer.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$idD6avWO210X9vzQjlvqrw$hJnwCC+5GhXTWiTROPaaC5Ib1AZCKlvXzJCUFeymFyQ",
+    "delivery_address": "customer@customer.com",
+    "is_active": true,
+    "role": "customer"
+  },
+  {
+    "id": 3,
+    "name": "restaurant@restaurant.com",
+    "email": "restaurant@restaurant.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$q4HBqbhQ16079xGVAr4XXg$n98bCAsjK9+Wvrj9cY60s8DxGfRgvf24MyyXN9V7sHY",
+    "delivery_address": "restaurant",
+    "is_active": true,
+    "role": "restaurant"
+  }
+]
