@@ -5,7 +5,7 @@ Team Name: Drop Chute
 
 Lab Section:
 >L02 - Tuesday 2-4pm \
-This repository contains Drop Chute's submission for Milestone 2. The application allows customers to register, sign in, discover restaurants, browse menus, build a shopping cart, and validate it for checkout. It also supports restaurant and menu management for restaurant users and administrators.\
+This repository contains Drop Chute's submission for Milestone 3. The application allows customers to register, sign in, discover restaurants, browse menus, build a shopping cart, and validate it for checkout. It also supports restaurant and menu management for restaurant users, delivery drivers, and customers
 Implemented so far: a FastAPI backend with a layered architecture (Route → Service → Repository → JSON) and a plain HTML/JavaScript frontend that talks to the REST API. Customers can register, sign in with a token, view and update their account and delivery address, and deactivate their account. Account and cart routes are protected by a shared sign-in check that returns 401 for a missing, invalid or expired token and 403 for another customer's account or cart. Carts hold items from one restaurant, with subtotal, tax and total calculated by the backend, and checkout validation re-checks the customer, cart and current menu prices.\
 
 # Setup
@@ -166,44 +166,56 @@ data/restaurants.json
 # Repository Structure
 ```bash
 Drop-Chute-310-Food-delivery/
-├── .github\workflows
-│   └── python-app.yaml
 ├── app/
-│   ├── exceptions.py
-│   ├── main.py
-│   ├── security.py
-│   ├── tokens.py
-│   ├── api\routes/
-│   │   ├── auth_routes.py
-│   │   ├── cart.py
-│   │   ├── checkout_routes.py
-│   │   ├── dependencies.py
-│   │   ├── order_routes.py
-│   │   └── restaurants.py
+│   ├── api/
+│   │   └── routes/
+│   │       ├── auth_routes.py
+│   │       ├── cart_routes.py
+│   │       ├── checkout_routes.py
+│   │       ├── customer_routes.py
+│   │       ├── delivery_routes.py
+│   │       ├── order_routes.py
+│   │       ├── report_routes.py
+│   │       └── restaurant_routes.py
 │   ├── repositories/
 │   │   ├── cart_repo.py
 │   │   ├── customer_repository.py
+│   │   ├── delivery_repo.py
+│   │   ├── driver_repo.py
 │   │   ├── order_repo.py
 │   │   └── restaurant_repository.py
 │   ├── schemas/
-│   │   ├── authschema.py
+│   │   ├── auth_schema.py
 │   │   ├── cart.py
 │   │   ├── customerschema.py
+│   │   ├── delivery.py
+│   │   ├── driver.py
 │   │   ├── health.py
 │   │   ├── home.py
-│   │   ├── order.py 
+│   │   ├── order.py
+│   │   ├── report.py
 │   │   └── restaurantschemas.py
-│   └── services/
-│       ├── auth_service.py
-│       ├── cart_service.py
-│       ├── checkout_service.py
-│       ├── customer_services.py
-│       ├── order_service.py
-│       └── restaurant_services.py
+│   ├── services/
+│   │   ├── auth_service.py
+│   │   ├── cart_service.py
+│   │   ├── checkout_service.py
+│   │   ├── customer_services.py
+│   │   ├── delivery_service.py
+│   │   ├── order_service.py
+│   │   ├── pricing_service.py
+│   │   ├── report_service.py
+│   │   └── restaurant_services.py
+│   ├── exceptions.py
+│   ├── main.py
+│   ├── security.py
+│   └── tokens.py
 ├── data/
+│   ├── orders/
+│   │   ├── completed_orders.json
+│   │   └── current_orders.json
 │   ├── carts.json
 │   ├── customers.json
-│   ├── orders.json
+│   ├── deliveries.json
 │   └── restaurants.json
 ├── docs/
 │   ├── .gitignore
@@ -212,41 +224,70 @@ Drop-Chute-310-Food-delivery/
 │   ├── requirements.txt
 │   └── team-agreement.md
 ├── frontEnd/
-│   ├── Account.html
-│   ├── Account.js
-│   ├── api.js
-│   ├── app.js
-│   ├── cart.js
-│   ├── checkout.html
-│   ├── checkout.js
-│   ├── customer.html
-│   ├── customer.js
-│   ├── index.html
-│   ├── login.html
-│   ├── login.js
-│   ├── order-details.html
-│   ├── order-details.js
-│   ├── order-history.html
-│   ├── order-history.js
-│   ├── register.html
-│   ├── register.js
-│   ├── restaurant-account.html
-│   ├── restaurant-account.js
-│   ├── restaurant.html
-│   ├── restaurant.js
-│   └── styles.css
+│   ├── auth/
+│   │   ├── login.html
+│   │   ├── login.js
+│   │   ├── register.html
+│   │   └── register.js
+│   ├── customer/
+│   │   ├── Account.js
+│   │   ├── cart.js
+│   │   ├── checkout.html
+│   │   ├── checkout.js
+│   │   ├── customer.html
+│   │   └── customer.js
+│   ├── driver/
+│   │   ├── driver.html
+│   │   └── driver.js
+│   ├── orders/
+│   │   ├── order-details.html
+│   │   ├── order-details.js
+│   │   ├── order-history.html
+│   │   ├── order-history.js
+│   │   ├── order-management.html
+│   │   └── order-management.js
+│   ├── reports/
+│   │   ├── reports.html
+│   │   └── reports.js
+│   ├── restaurant/
+│   │   ├── restaurant-account.html
+│   │   ├── restaurant-account.js
+│   │   ├── restaurant.html
+│   │   └── restaurant.js
+│   ├── shared/
+│   │   ├── Account.html
+│   │   ├── api.js
+│   │   ├── app.js
+│   │   ├── format.js
+│   │   └── styles.css
+│   └── index.html
 └── tests/
-    ├── __pycache__/
+    ├── conftest.py
     ├── test_auth_routes.py
     ├── Test_cart.py
     ├── test_checkout.py
-    ├── test_customer_account_routes.py
     ├── test_customers.py
+    ├── test_customer_account_routes.py
+    ├── test_delivery_end_to_end.py
+    ├── test_delivery_progress.py
+    ├── test_delivery_routes.py
+    ├── test_delivery_service.py
+    ├── test_delivery_storage.py
+    ├── test_driver_flow.py
+    ├── test_driver_storage.py
     ├── test_health.py
+    ├── test_multiple_sub_tests.py
     ├── test_orders.py
+    ├── test_order_cancel.py
+    ├── test_order_creation.py
+    ├── test_order_history_integrity.py
+    ├── test_order_status.py
+    ├── test_order_status_routes.py
+    ├── test_order_storage.py
     ├── test_password_hashing.py
+    ├── test_reports.py
     ├── test_restaurant_ownership.py
     ├── test_resturaunts.py
     ├── test_tokens.py
-    └── tests_multiple_sub_tests.py
+    └── test_unavailable_item.py
 ```
