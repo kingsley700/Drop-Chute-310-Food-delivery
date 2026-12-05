@@ -29,7 +29,8 @@
     "email": "vassilios.simeonidi@gmail.com",
     "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$32EHTgXiZJe1bEeu+j8Q6w$Gy+gvACLQT/M5RqyfUN/YmFg4GFr/wFl+ap1k8CgISA",
     "delivery_address": "1234im a chicken",
-    "is_active": true
+    "is_active": true,
+    "role":"restaurant"
   },
   {
     "id": 6,

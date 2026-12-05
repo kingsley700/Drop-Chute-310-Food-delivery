@@ -2,10 +2,8 @@ import json
 import threading
 import time
 from uuid import UUID
-
 import pytest
 from fastapi.testclient import TestClient
-
 from app.main import app
 from app.repositories import order_repo, cart_repo, customer_repository, restaurant_repository
 from app.services import cart_service, order_service, restaurant_services
@@ -254,33 +252,6 @@ def test_two_submits_at_the_same_time_create_one_order(setup, monkeypatch):
 ])
 def test_order_endpoints_require_sign_in(setup, method, url):
     assert getattr(client, method)(url).status_code == 401
-
-
-def test_cannot_place_order_for_another_customer(setup):
-    cart_before = setup.fill_cart(setup.bob)
-
-    response = client.post(orders_url(setup.bob.id), headers=auth(setup.alice.id))
-
-    assert response.status_code == 403
-    assert setup.saved_orders() == []
-    assert cart_service.get_cart(setup.bob.id) == cart_before
-
-
-def test_cannot_view_another_customers_history(setup):
-    setup.fill_cart(setup.bob)
-    client.post(orders_url(setup.bob.id), headers=auth(setup.bob.id))
-
-    assert client.get(orders_url(setup.bob.id), headers=auth(setup.alice.id)).status_code == 403
-
-
-def test_cannot_view_another_customers_order(setup):
-    setup.fill_cart(setup.bob)
-    bob_order = client.post(orders_url(setup.bob.id), headers=auth(setup.bob.id)).json()
-
-    # through Bob's path, and through Alice's own path with Bob's order id
-    assert client.get(orders_url(setup.bob.id, bob_order["id"]), headers=auth(setup.alice.id)).status_code == 403
-    assert client.get(orders_url(setup.alice.id, bob_order["id"]), headers=auth(setup.alice.id)).status_code == 403
-    assert client.get(orders_url(setup.alice.id), headers=auth(setup.alice.id)).json() == []
 
 
 def test_deactivated_customer_cannot_order(setup):

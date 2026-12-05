@@ -875,7 +875,14 @@
   {
     "name": "aaa",
     "cuisine": "aa",
-    "items": [],
+    "items": [
+      {
+        "name": "a",
+        "price": 2.0,
+        "description": null,
+        "available": true
+      }
+    ],
     "owner_id": 5,
     "id": "3ff98cde-e677-474d-a2d3-d5fd71a07a12"
   },
