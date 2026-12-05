@@ -464,3 +464,14 @@ Entry 43
 - Influence: Suggested the /order/me/orders/{order_id}/cancel route with the customer taken from the token, since the other customer order routes are not secured yet, and gave example code for the route and its API tests.
 - Validation: Ran the full test suite. 
 - PR: #313
+
+
+Entry 43
+- Student: Teppei Onishi
+- Artifact: frontEnd/orders/order-details.html, frontEnd/orders/order-details.js
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build the cancel button on the order details page, so customers can cancel an eligible order from the frontend.
+- Influence: Gave example code for a Cancel Order button that only shows for cancellable statuses (one list in the page matching the backend's cancellable statuses), asks the customer to confirm, and reloads the order so the new status and the button stay correct.
+- Validation: Tested in the browser as a customer.
+- PR: #315
