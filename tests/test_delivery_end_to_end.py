@@ -8,7 +8,6 @@ from app.repositories import (
     cart_repo,
     customer_repository,
     delivery_repo,
-    driver_repo,
     order_repo,
     restaurant_repository,
 )
@@ -37,12 +36,6 @@ def files(tmp_path, monkeypatch):
         monkeypatch.setattr(order_repo, attr, str(path))
         paths[attr] = path
 
-    drivers = tmp_path / "drivers.json"
-    drivers.write_text(
-        json.dumps([{"id": 1, "name": "Vassi", "phone_number": "100-000-0000"}]),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(driver_repo, "filep", str(drivers))
     monkeypatch.setenv(
         "JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256"
     )
@@ -76,6 +69,7 @@ def test_customer_to_received_order_and_report(files):
         "Cal Customer", "cal@gmail.com", "customer"
     )
     _, owner = register_and_sign_in("Sam Owner", "sam@gmail.com", "restaurant")
+    driver_id, _ = register_and_sign_in("Vassi Driver", "vassi@gmail.com", "delivery")
 
     #Owner builds menu
     restaurant = client.post(
@@ -117,7 +111,7 @@ def test_customer_to_received_order_and_report(files):
     delivery_id = delivery.json()["id"]
     assert (
         client.post(
-            f"/deliveries/{delivery_id}/driver", json={"driver_id": 1}, headers=owner
+            f"/deliveries/{delivery_id}/driver", json={"driver_id": driver_id}, headers=owner
         ).status_code
         == 200
     )
@@ -139,7 +133,7 @@ def test_customer_to_received_order_and_report(files):
     assert tracked["id"] == delivery_id
     assert tracked["status"] == "out_for_delivery"
     assert tracked["order"]["status"] == "out_for_delivery"
-    assert tracked["driver"]["name"] == "Vassi"
+    assert tracked["driver"]["name"] == "Vassi Driver"
 
     # Arrives
     completed = client.post(f"/deliveries/{delivery_id}/complete", headers=owner)

@@ -96,7 +96,7 @@ def create_delivery(
     "/{delivery_id}/driver",
     response_model=DeliveryResponse,
     summary="Assign a driver to a delivery",
-    description="Assigns one of the stored drivers to a delivery and moves it to the driver_assigned step. "
+    description="Assigns a driver (an account with the delivery role) to a delivery and moves it to the driver_assigned step. "
     "Assigning a new driver replaces the old one and clears any earlier confirmation, "
     "so the new driver must be confirmed again. "
     "Requires the restaurant role, and the signed-in user must own the order's restaurant. "

@@ -38,18 +38,18 @@ Log in at **http://localhost:5500/auth/login.html**. Every account uses the pass
 |---|---|---|
 | customer | `customer@dropchute.com` | Browse restaurants, cart, checkout, order history, track deliveries |
 | restaurant | `restaurant@dropchute.com` | Owns **Golden Island**: menu, orders, deliveries |
-| delivery | `delivery@dropchute.com` | Sign in only (no delivery-role pages or actions yet) |
+| delivery (drivers) | `vassi@dropchute.com`, `teppei@dropchute.com`, `rayan@dropchute.com` | Can be assigned to deliveries (driver ids 5, 6, 7). Sign in only, no driver pages yet |
 | reporting | `reporting@dropchute.com` | Reports |
 | admin | `admin@dropchute.com` | Reports |
 
-The demonstration data includes 3 restaurants with menus, 3 drivers, and 4 orders from the customer at Golden Island: 2 delivered (`received`, counted in the reports), 1 `ready` for delivery, and 1 new (`processing`).
+The demonstration data includes 3 restaurants with menus, 3 drivers (the delivery accounts above), and 4 orders from the customer at Golden Island: 2 delivered (`received`, counted in the reports), 1 `ready` for delivery, and 1 new (`processing`).
 
 ## 4. Demonstration scenarios
 1. **Customer orders food:** log in as the customer, open a restaurant, add items to the cart, go to checkout and place the order. Open **Order history** to see it with the earlier orders.
 2. **Restaurant manages its menu and orders:** log in as the restaurant, then open **Restaurant side** from the home page. Edit Golden Island's menu, then open **Orders** and move order 4 from `processing` to `in_progress` to `ready`.
 3. **Delivery is tracked and completed** (API only, at http://localhost:8000/docs). Click **Authorize**, sign in with the restaurant account (email as the username), then:
    1. `POST /deliveries` with `{"order_id": 3}`
-   2. `POST /deliveries/{delivery_id}/driver` with `{"driver_id": 1}`
+   2. `POST /deliveries/{delivery_id}/driver` with `{"driver_id": 5}` (Vassi)
    3. `POST /deliveries/{delivery_id}/driver/confirm`
    4. `PATCH /deliveries/{delivery_id}/status` with `{"status": "out_for_delivery"}`
    5. Log out, authorize as the customer, and track it with `GET /orders/3/delivery`.

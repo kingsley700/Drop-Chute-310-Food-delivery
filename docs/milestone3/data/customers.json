@@ -3,7 +3,7 @@
     "id": 1,
     "name": "Demo Customer",
     "email": "customer@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$Entok/9SzAqKeq6dvLSIWg$nny80GSlEAMkhFUGYZPBWf7gBj1MupUBCJFibp0htZ0",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$n9NfLCTGpfswzhJQGH4mng$SSv4vKPOdIqm/NcpWS1TR2tKudOORtUOAkudK14zvQU",
     "delivery_address": "100 Demo Street, Kelowna",
     "is_active": true,
     "role": "customer"
@@ -12,36 +12,54 @@
     "id": 2,
     "name": "Demo Restaurant",
     "email": "restaurant@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$ndX16GPuXoBJ4GIbT/MCAw$gg3g+WuqexKuqpE2cqw6Xv3Q2DbKirpGRr8i4vh5XLs",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$Nqs/O7I4dCKkO7z0ahrVOg$5beLBqPnL6ldOiT2Fy3Y+23bjKqqWpRSJ+ado0nqac4",
     "delivery_address": "100 Demo Street, Kelowna",
     "is_active": true,
     "role": "restaurant"
   },
   {
     "id": 3,
-    "name": "Demo Delivery",
-    "email": "delivery@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$ku4TUKxI3tfzTZpH7x2/Gw$A9AUud1qJ0IZspfu9GBg2K9Aaoxk+j8hA27XF1q17Vw",
-    "delivery_address": "100 Demo Street, Kelowna",
-    "is_active": true,
-    "role": "delivery"
-  },
-  {
-    "id": 4,
     "name": "Demo Reporting",
     "email": "reporting@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$1/pvjxV4zVHWXyZhTpyYig$gtysnQA1q21ol7NNUrW9jrhxrczMVSCLByXqWpxKHFk",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$Fc56UZR7G0vYUqGfBx7MtQ$9cuAdMwQpr5IWkXEexle9+FDeG5uWDmcIm+87PjM/88",
     "delivery_address": "100 Demo Street, Kelowna",
     "is_active": true,
     "role": "reporting"
   },
   {
-    "id": 5,
+    "id": 4,
     "name": "Demo Admin",
     "email": "admin@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$3bm9bL+tImB9+dR7oSUccQ$oz8yI1nnwWi7L1I0C8bDjfsik9/c7E2SSPC3ptrnDHo",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$uiZsbPC4fSLl5qhG5oLqRA$3aqV7wJ2EExeSFOns+sDgdvef7FCASKEBpkDp14Zq1Y",
     "delivery_address": "100 Demo Street, Kelowna",
     "is_active": true,
     "role": "admin"
+  },
+  {
+    "id": 5,
+    "name": "Vassi",
+    "email": "vassi@dropchute.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$d6eaCZbne36ku4S6Y9NipA$9AtyaL6ZFjFoJJ2dqdpEJDNZm2JXQ2r2RnUdZ6W471Q",
+    "delivery_address": "100 Demo Street, Kelowna",
+    "is_active": true,
+    "role": "delivery"
+  },
+  {
+    "id": 6,
+    "name": "Teppei",
+    "email": "teppei@dropchute.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$rqZAaWgkrHdZIrBTqe1PhA$XaBy8cpJs0v6614iz+LKhysPbYeuKO/j48dxuGKIB2I",
+    "delivery_address": "100 Demo Street, Kelowna",
+    "is_active": true,
+    "role": "delivery"
+  },
+  {
+    "id": 7,
+    "name": "Rayan",
+    "email": "rayan@dropchute.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$kYpOsT++KtJmJU4/q2h7VQ$IsAn8G71IxRatfW/Rn/kXDtnxloZD03g0i0NayCMYx4",
+    "delivery_address": "100 Demo Street, Kelowna",
+    "is_active": true,
+    "role": "delivery"
   }
 ]

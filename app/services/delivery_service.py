@@ -1,5 +1,5 @@
 from app.exceptions import ConflictError, NotFoundError
-from app.repositories import delivery_repo, driver_repo, order_repo
+from app.repositories import customer_repository, delivery_repo, order_repo
 from app.schemas.delivery import Delivery, DeliveryStatus
 from app.schemas.order import OrderStatus
 from app.services import order_service
@@ -41,11 +41,21 @@ def get_delivery_for_order(order_id: int):
     return max(deliveries, key=lambda delivery: delivery.id)
 
 
+#Account with the delivery role, or None
+def get_driver(driver_id: int):
+    account = customer_repository.get_customer_by_id(driver_id)
+    if account is None or account.role != "delivery":
+        return None
+    return account
+
+
 #Delivery with its order and driver
 def get_delivery_details(delivery: Delivery):
     driver = None
     if delivery.driver_id is not None:
-        driver = driver_repo.get_driver_by_id(delivery.driver_id)
+        account = get_driver(delivery.driver_id)
+        if account is not None:
+            driver = {"id": account.id, "name": account.name}
     return {**delivery.model_dump(), "order": get_order(delivery.order_id), "driver": driver}
 
 
@@ -66,7 +76,7 @@ def create_delivery(order_id: int):
 def assign_driver(delivery_id: int, driver_id: int):
     delivery = get_delivery(delivery_id)
 
-    if driver_repo.get_driver_by_id(driver_id) is None:
+    if get_driver(driver_id) is None:
         raise NotFoundError("Driver not found")
 
     if delivery.status in DeliveryStatus.started_status:

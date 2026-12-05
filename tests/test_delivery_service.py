@@ -4,15 +4,17 @@ from uuid import uuid4
 import pytest
 
 from app.exceptions import ConflictError, NotFoundError
-from app.repositories import delivery_repo, driver_repo, order_repo
+from app.repositories import customer_repository, delivery_repo, order_repo
 from app.schemas.delivery import DeliveryStatus
 from app.schemas.order import Order, OrderStatus
 from app.services import delivery_service
 
 
-DRIVERS = [
-    {"id": 1, "name": "Vassi", "phone_number": "100-000-0000"},
-    {"id": 2, "name": "Teppei", "phone_number": "999-999-9999"},
+#Drivers are accounts with the delivery role
+ACCOUNTS = [
+    {"id": 1, "name": "Vassi", "email": "vassi@gmail.com", "hashed_password": "x", "delivery_address": "1 St", "role": "delivery"},
+    {"id": 2, "name": "Teppei", "email": "teppei@gmail.com", "hashed_password": "x", "delivery_address": "2 St", "role": "delivery"},
+    {"id": 3, "name": "Cal Customer", "email": "cal@gmail.com", "hashed_password": "x", "delivery_address": "3 St", "role": "customer"},
 ]
 
 
@@ -21,15 +23,15 @@ def files(tmp_path, monkeypatch):
     current = tmp_path / "current_orders.json"
     completed = tmp_path / "completed_orders.json"
     deliveries = tmp_path / "deliveries.json"
-    drivers = tmp_path / "drivers.json"
+    customers = tmp_path / "customers.json"
     for path in (current, completed, deliveries):
         path.write_text("[]")
-    drivers.write_text(json.dumps(DRIVERS))
+    customers.write_text(json.dumps(ACCOUNTS))
 
     monkeypatch.setattr(order_repo, "current_filep", str(current))
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
     monkeypatch.setattr(delivery_repo, "filep", str(deliveries))
-    monkeypatch.setattr(driver_repo, "filep", str(drivers))
+    monkeypatch.setattr(customer_repository, "filep", str(customers))
 
 
 def create_order(status=OrderStatus.ready):
@@ -119,6 +121,15 @@ def test_unknown_driver_is_not_found(files):
 
     with pytest.raises(NotFoundError):
         delivery_service.assign_driver(delivery.id, 999)
+
+    assert delivery_repo.get_delivery_by_id(delivery.id).driver_id is None
+
+
+def test_account_without_delivery_role_is_not_a_driver(files):
+    delivery = create_delivery()
+
+    with pytest.raises(NotFoundError):
+        delivery_service.assign_driver(delivery.id, 3)
 
     assert delivery_repo.get_delivery_by_id(delivery.id).driver_id is None
 

@@ -39,5 +39,32 @@
     "delivery_address": "RayanC@gmail.com",
     "is_active": true,
     "role": "customer"
+  },
+  {
+    "id": 7,
+    "name": "Vassi",
+    "email": "vassi@dropchute.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$S+kNp8bpy44ndm+Rc2ctww$gZLdgsapjuCnTMd5KW4h83KQjN/lalc09hiJ3FSwVGU",
+    "delivery_address": "100 Demo Street, Kelowna",
+    "is_active": true,
+    "role": "delivery"
+  },
+  {
+    "id": 8,
+    "name": "Teppei",
+    "email": "teppei@dropchute.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$/jLF8skMqqXTJgdTuFbvmA$PcGwhMQbX6QkRXWUc9BSWWK/sfHjM7+o76rRoMDCI68",
+    "delivery_address": "100 Demo Street, Kelowna",
+    "is_active": true,
+    "role": "delivery"
+  },
+  {
+    "id": 9,
+    "name": "Rayan",
+    "email": "rayan@dropchute.com",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$c1vNaVaKPVE3nX3lN3UJyA$OM2DY344ZD6ykKBo/6MycolLmZfFhi/7Ksh1U8jwDng",
+    "delivery_address": "100 Demo Street, Kelowna",
+    "is_active": true,
+    "role": "delivery"
   }
 ]
