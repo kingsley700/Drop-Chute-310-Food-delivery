@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": 1,
+    "order_id": 10,
+    "driver_id": 7,
+    "driver_confirmed": true,
+    "status": "completed",
+    "created_at": "2026-12-04T22:27:41.837871"
+  }
+]

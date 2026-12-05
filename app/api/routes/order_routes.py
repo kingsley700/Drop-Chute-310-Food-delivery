@@ -1,11 +1,10 @@
 from fastapi import APIRouter, Depends
-
 from app.api.routes.restaurant_routes import NOT_SIGNED_IN
 from app.schemas.customerschema import Customer
 from app.schemas.delivery import TrackedOrderResponse
 from app.schemas.order import OrderResponse, OrderStatusUpdate
 from app.services import delivery_service, order_service
-from app.services.auth_service import require_roles, CustomerAccount
+from app.services.auth_service import require_roles, get_current_customer
 
 router = APIRouter(prefix="/order", tags=["order"])
 
@@ -32,7 +31,10 @@ NOT_YOUR_ACCOUNT = {"description": "customer_id is not the signed-in customer"}
         500: {"description": "The order could not be saved. No order is created and the cart is unchanged"},
     },
 )
-def create_order(customer_id: int, customer: CustomerAccount):
+def create_order(
+    customer_id: int,
+    customer: Customer = Depends(get_current_customer)
+):
     return order_service.create_order(customer.id)
 
 
@@ -48,7 +50,10 @@ def create_order(customer_id: int, customer: CustomerAccount):
         403: NOT_YOUR_ACCOUNT,
     },
 )
-def get_order_history(customer_id: int, customer: CustomerAccount):
+def get_order_history(
+    customer_id: int,
+    customer: Customer = Depends(get_current_customer)
+):
     return delivery_service.with_delivery(order_service.get_order_history(customer.id))
 
 
@@ -65,11 +70,15 @@ def get_order_history(customer_id: int, customer: CustomerAccount):
         404: {"description": "Order not found"},
     },
 )
-def get_order(customer_id: int, order_id: int, customer: CustomerAccount):
+def get_order(
+    customer_id: int,
+    order_id: int,
+    customer: Customer = Depends(get_current_customer)
+):
     return delivery_service.with_delivery([order_service.get_order_by_id(customer.id, order_id)])[0]
 
 
-# right now its signed in customer (/me)
+# cancels an order
 @router.post(
     "/me/orders/{order_id}/cancel",
     response_model=OrderResponse,
@@ -108,16 +117,17 @@ def get_restaurant_orders(customer: Customer = Depends(require_roles("restaurant
     "/{order_id}/status",
     response_model=OrderResponse,
     summary="Move an order to its next status",
-    description="Moves an order one step along processing -> in_progress -> ready -> out_for_delivery -> received. "
+    description="Moves an order one step along processing -> in_progress -> ready. "
     "Skipping a step or going backwards is rejected. "
-    "While the order has an active delivery, out_for_delivery and received are set by moving the delivery instead. "
+    "out_for_delivery and received cannot be set here: they are set by the order's delivery, "
+    "which needs an assigned driver, so an order never goes out without one. "
     "Requires the restaurant role, and the signed-in user must own the order's restaurant.",
     responses={
         401: NOT_SIGNED_IN,
         403: {"description": "Restaurant role required, or you do not own the order's restaurant"},
         404: {"description": "Order not found"},
         409: {"description": "The new status is not the order's next status, "
-              "or the order has an active delivery that sets this status"},
+              "or it is out_for_delivery or received, which only the delivery sets"},
         422: {"description": "status is missing or not a known order status"},
     },
 )

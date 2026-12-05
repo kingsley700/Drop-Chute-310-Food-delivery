@@ -30,7 +30,7 @@ def setup(tmp_path, monkeypatch):
     file = tmp_path / "carts.json"
     file.write_text("[]")
     monkeypatch.setattr(cart_repo, "filep", str(file))
-    monkeypatch.setattr(customer_repository, "get_customer_by_id", lambda id: SimpleNamespace(id=id, is_active=True))
+    monkeypatch.setattr(customer_repository, "get_customer_by_id", lambda id: SimpleNamespace(id=id, is_active=True, role="customer"))
     monkeypatch.setattr(restaurant_services, "get_restaurant_by_id", lambda id: {
         "id": id,
         "items": [

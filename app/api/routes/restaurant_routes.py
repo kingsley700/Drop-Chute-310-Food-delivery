@@ -1,5 +1,6 @@
+
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from app.services import restaurant_services
 from app.services.auth_service import require_roles
 from app.schemas.customerschema import Customer
@@ -19,22 +20,9 @@ NOT_YOUR_RESTAURANT = {
 
 
 def get_own_restaurant(restaurant_id: UUID, customer: Customer):
-    """404 if restaurant does not exist, 403 if user is not its owner."""
-
-    restaurant = get_restaurant_by_id(restaurant_id)
-
-    if restaurant is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Restaurant not found",
-        )
-
-    if restaurant.get("owner_id") != customer.id:
-        raise HTTPException(
-            status_code=403,
-            detail="You do not have access to this restaurant",
-        )
-
+    """Returns the restaurant if the signed-in customer owns it."""
+    restaurant = restaurant_services.get_restaurant_by_id(restaurant_id)
+    restaurant_services.check_restaurant_owner(restaurant, customer.id)
     return restaurant
 
 
@@ -104,14 +92,7 @@ def create_new_item(
     customer: Customer = Depends(require_roles("restaurant")),
 ):
     get_own_restaurant(restaurant_id, customer)
-
-    try:
-        return add_restaurant_items(restaurant_id, item)
-    except ValueError as error:
-        raise HTTPException(
-            status_code=404,
-            detail=str(error),
-        )
+    return add_restaurant_items(restaurant_id, item)
 
 
 @router.patch(
@@ -145,6 +126,7 @@ def update_restaurant(
         401: NOT_SIGNED_IN,
         403: NOT_YOUR_RESTAURANT,
         404: {"description": "Restaurant or menu item not found"},
+        409: {"description": "An item with this name is already on the menu"},
         500: {"description": "The restaurant data file could not be written"},
     },
 )
@@ -155,20 +137,13 @@ def update_item(
     customer: Customer = Depends(require_roles("restaurant")),
 ):
     get_own_restaurant(restaurant_id, customer)
-
-    try:
-        return update_restaurant_item(
-            restaurant_id,
-            item_name,
-            new_name=updates.name,
-            price=updates.price,
-            description=updates.description,
-        )
-    except ValueError as error:
-        raise HTTPException(
-            status_code=404,
-            detail=str(error),
-        )
+    return update_restaurant_item(
+        restaurant_id,
+        item_name,
+        new_name=updates.name,
+        price=updates.price,
+        description=updates.description,
+    )
 
 
 @router.delete(
@@ -188,14 +163,7 @@ def delete_item(
     item_name: str,
     customer: Customer = Depends(require_roles("restaurant")),
 ):
-    restaurant = get_own_restaurant(restaurant_id, customer)
-
-    if not any(item["name"] == item_name for item in restaurant.get("items", [])):
-        raise HTTPException(
-            status_code=404,
-            detail="Menu item not found",
-        )
-
+    get_own_restaurant(restaurant_id, customer)
     delete_restaurant_item(restaurant_id, item_name)
 
 

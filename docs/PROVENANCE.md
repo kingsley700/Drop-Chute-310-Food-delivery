@@ -553,6 +553,17 @@ Entry 50
 
 
 Entry 51
+- Student: vassilios simeonidis
+- Artifact: restaurant_services.py, restaurant_routes.py
+- Label: AI-assited
+- AI tool: chatgpt
+- Purpose: move code over from api layer to service
+- Influence: ai did not write code, it just moved existing code into service
+- Validation: manual double check for each function.
+- PR:#330
+
+
+Entry 52
 - Student: Teppei Onishi
 - Artifact: frontEnd/shared/api.js, frontEnd/shared/app.js, frontEnd/customer/customer.js, frontEnd/restaurant/restaurant.js, frontEnd/driver/driver.js
 - Label: AI-Generated
@@ -560,4 +571,4 @@ Entry 51
 - Purpose: Used it to find why the customer and restaurant pages opened from the index without signing in while the driver page asked for login, to fix the console errors on the index page, and to check that the changes did not affect the authentication and authorization rules.
 - Influence: Found that the restaurant page had no sign-in check and the customer page sent signed-out users back to the index instead of to login. Gave example code for a shared requireRole check in api.js used by the customer, restaurant and driver pages, which goes to the login page when signed out or the session has expired and to the account's own page for the wrong role. Found that the old restaurant manager code in shared/app.js used elements the index page does not have and caused both console errors, and gave the lines to remove. Checked the backend role checks to confirm the frontend check matches them and that they are unchanged.
 - Validation: Reviewed the diff with Claude, and checked in the browser that each page goes to the login page when signed out, goes to the account's own page when signed in with another role, and loads normally with the right role. Checked that the index page shows the restaurant list with no console errors. Backend tests are unchanged and still pass.
-- PR: #
+- PR: #331

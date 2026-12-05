@@ -5,11 +5,10 @@ const errorMessage = document.getElementById("order-error");
 const orderList = document.getElementById("order-list");
 
 // what each status next status is. Recieved and cancelled are at the end so no buttons
+// steps the restaurant moves itself. After ready, the order goes through its delivery
 const NEXT_STATUS = {
     processing: "in_progress",
-    in_progress: "ready",
-    ready: "out_for_delivery",
-    out_for_delivery: "received"
+    in_progress: "ready"
 };
 
 
@@ -116,7 +115,7 @@ function nextAction(order) {
         return { button: "Assign Driver", path: `/orders/${order.id}/delivery/driver`, options: { method: "POST" } };
     }
 
-    if (order.status === "out_for_delivery" && delivery) {
+    if (order.status === "out_for_delivery") {
         return { note: "Waiting for the driver to deliver it." };
     }
 

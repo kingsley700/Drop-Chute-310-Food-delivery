@@ -100,7 +100,7 @@ def get_order_history(customer_id: int):
     return order_repo.get_orders_by_customer(customer_id)
 
 
-#Set by order's delivery, so they cannot be set directly while it has one
+#Only set by the order's delivery, so an order cannot go out or be received without a driver
 DELIVERY_STATUSES = [OrderStatus.out_for_delivery, OrderStatus.received]
 
 
@@ -122,14 +122,14 @@ def get_owner_orders(owner_id: int):
 
 
 def change_order_status(order_id: int, new_status: str):
-    """Moves an order to its next status. While the order has an active delivery,
-    going out for delivery and being received are done through the delivery instead"""
+    """Moves an order to its next status, up to ready. Going out for delivery and being
+    received are done through the delivery, which needs a driver first"""
     order = order_repo.get_order_by_id(order_id)
     if order is None:
         raise NotFoundError("Order not found")
 
-    if new_status in DELIVERY_STATUSES and _has_active_delivery(order_id):
-        raise ConflictError(f"Order has a delivery, move the delivery to set the order to {new_status}")
+    if new_status in DELIVERY_STATUSES:
+        raise ConflictError(f"Assign a driver and move the delivery to set the order to {new_status}")
 
     return move_order_status(order, new_status)
 
@@ -182,10 +182,6 @@ def _get_active_delivery(order_id: int):
         if delivery.status not in DeliveryStatus.finished_status:
             return delivery
     return None
-
-
-def _has_active_delivery(order_id: int):
-    return _get_active_delivery(order_id) is not None
 
 
 def cancel_restaurant_orders(restaurant_id):
