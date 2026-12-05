@@ -11,7 +11,8 @@ from app.schemas.order import OrderStatus
 client = TestClient(app)
 
 PIZZA = "11111111-1111-4111-8111-111111111111"
-BURGER = "22222222-2222-4222-8222-222222222222" # not in restaurant file
+BURGER = "22222222-2222-4222-8222-222222222222"
+OTHER = "33333333-3333-4333-8333-333333333333"
 REVENUE = "/reports/revenue"
 ITEMS = "/reports/most-ordered-items"
 STATUS_COUNTS = "/reports/order-status-counts"
@@ -52,7 +53,9 @@ def orders_file(tmp_path, monkeypatch):
     completed = tmp_path / "completed_orders.json"
     customers.write_text("[]", encoding="utf-8")
     restaurants.write_text(json.dumps([
-        {"id": PIZZA, "name": "Pizza Place", "cuisine": "Italian", "items": [], "owner_id": 1}
+        {"id": PIZZA, "name": "Pizza Place", "cuisine": "Italian", "items": [], "owner_id": 1},
+        {"id": BURGER, "name": "Burger Place", "cuisine": "Burgers", "items": [], "owner_id": 1},
+        {"id": OTHER, "name": "Other Restaurant", "cuisine": "Other", "items": [], "owner_id": 2}
     ]), encoding="utf-8")
 
     monkeypatch.setattr(customer_repository, "filep", str(customers))
@@ -62,7 +65,7 @@ def orders_file(tmp_path, monkeypatch):
 
     files = (current, completed)
     write_orders(files, SAMPLE_ORDERS)
-    customer_repository.create_customer("Rita Report", "rita@example.com", "hash", "1 Test St", role="reporting")
+    customer_repository.create_customer("Rita Report", "rita@example.com", "hash", "1 Test St", role="restaurant")
     return files
 
 
@@ -131,7 +134,7 @@ def test_reports_need_sign_in(orders_file, path):
 
 
 @pytest.mark.parametrize("path", [REVENUE, ITEMS, STATUS_COUNTS])
-def test_reports_need_reporting_role(orders_file, path):
+def test_reports_need_restaurant_role(orders_file, path):
     customer_repository.create_customer("Cal Customer", "cal@example.com", "hash", "2 Test St")  # id 2, plain customer
     assert client.get(path, headers=auth(2)).status_code == 403
 
@@ -169,7 +172,3 @@ def test_reports_are_read_only(orders_file):
         assert client.get(path, headers=auth()).status_code == 200
 
     assert [file.read_text(encoding="utf-8") for file in orders_file] == before
-
-
-
-

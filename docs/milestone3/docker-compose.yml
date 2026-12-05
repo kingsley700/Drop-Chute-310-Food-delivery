@@ -12,9 +12,18 @@ services:
       #Demonstration-only secret, not used anywhere else
       JWT_SECRET_KEY: 07f7173b659518ba298cb1196a0972c4e288322a4d4dcbd4171369734067be48
       JWT_ALGORITHM: HS256
-      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+      #Long enough that an evaluation is not signed out part way through
+      ACCESS_TOKEN_EXPIRE_MINUTES: "240"
+      #Order times are saved in local time, so the container uses Kelowna's time zone instead of UTC
+      TZ: America/Vancouver
     ports:
       - "8000:8000"
+    #Healthy once the API answers, so the frontend only starts after the backend is ready
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   frontend:
     image: drop-chute-frontend:milestone3
@@ -25,4 +34,5 @@ services:
     ports:
       - "5500:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy

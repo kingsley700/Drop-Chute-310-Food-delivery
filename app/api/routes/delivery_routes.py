@@ -22,6 +22,42 @@ ORDER_STEPS = (
 
 
 @router.get(
+    "/me/current",
+    response_model=DeliveryDetailsResponse | None,
+    summary="Your current delivery (drivers)",
+    description="Returns the signed-in driver's unfinished delivery with its order (items, total, restaurant name "
+    "and delivery address), or null when they have none. Requires the delivery role.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: {"description": "Delivery role required"},
+    },
+)
+def get_my_current_delivery(driver: Customer = Depends(require_roles("delivery"))):
+    return delivery_service.get_current_delivery_for_driver(driver.id)
+
+
+@order_delivery_router.post(
+    "/{order_id}/delivery/driver",
+    response_model=DeliveryDetailsResponse,
+    summary="Assign the first available driver to a ready order",
+    description="Gives a ready order the available driver with the lowest account id and confirms them, "
+    "creating the order's delivery if it has none. A driver is available when their delivery account is active "
+    "and they have no unfinished delivery. The delivery ends in the driver_confirmed step, ready to go out for "
+    "delivery. Requires the restaurant role, and the signed-in user must own the order's restaurant.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_OWNER,
+        404: {"description": "Order not found"},
+        409: {"description": "The order is not ready, it already has a driver, or no driver is available"},
+        422: {"description": "order_id is not a whole number"},
+    },
+)
+def assign_available_driver(order_id: int, customer: Customer = Depends(require_roles("restaurant"))):
+    order_service.get_owned_order(order_id, customer.id)
+    return delivery_service.assign_first_available_driver(order_id)
+
+
+@router.get(
     "/{delivery_id}",
     response_model=DeliveryDetailsResponse,
     summary="Track a delivery",
@@ -96,7 +132,7 @@ def create_delivery(
     "/{delivery_id}/driver",
     response_model=DeliveryResponse,
     summary="Assign a driver to a delivery",
-    description="Assigns a driver (an account with the delivery role) to a delivery and moves it to the driver_assigned step. "
+    description="Assigns one of the stored drivers to a delivery and moves it to the driver_assigned step. "
     "Assigning a new driver replaces the old one and clears any earlier confirmation, "
     "so the new driver must be confirmed again. "
     "Requires the restaurant role, and the signed-in user must own the order's restaurant. "
@@ -174,10 +210,12 @@ def update_delivery_status(
     summary="Complete a delivery",
     description="Marks a delivery that is out for delivery as completed when it arrives. "
     "Its order is marked received, which moves it to the completed orders and counts it in the reports. "
-    + ORDER_STEPS + " Requires the restaurant role, and the signed-in user must own the order's restaurant.",
+    + ORDER_STEPS + " Can be done by the delivery's driver (delivery role), "
+    "or by the owner of the order's restaurant (restaurant role).",
     responses={
         401: NOT_SIGNED_IN,
-        403: NOT_OWNER,
+        403: {"description": "Restaurant or delivery role required, you do not own the order's restaurant, "
+              "or the delivery is not assigned to you"},
         404: {"description": "Delivery not found, or its order not found"},
         409: {"description": "The delivery is not out for delivery, or the order cannot be marked received"},
         422: {"description": "delivery_id is not a whole number"},
@@ -185,7 +223,9 @@ def update_delivery_status(
 )
 def complete_delivery(
     delivery_id: int,
-    customer: Customer = Depends(require_roles("restaurant")),
+    customer: Customer = Depends(require_roles("restaurant", "delivery")),
 ):
+    if customer.role == "delivery":
+        return delivery_service.complete_delivery_as_driver(delivery_id, customer.id)
     check_owns_delivery(delivery_id, customer)
     return delivery_service.complete_delivery(delivery_id)

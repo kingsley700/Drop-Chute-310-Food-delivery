@@ -1,7 +1,7 @@
 from uuid import UUID
 from app.exceptions import NotFoundError, ForbiddenError, BadRequestError, InvalidRequestError
 from app.repositories import cart_repo, customer_repository
-from app.services import restaurant_services
+from app.services import restaurant_services, pricing_service
 from app.schemas.cart import CartItem
 
 
@@ -20,9 +20,7 @@ def validate_customer(customer_id: int):
 
 # calculates the cart subtotal, tax, and total
 def calculate_cart_total(cart):
-    cart.subtotal = sum(item.price * item.quantity for item in cart.items)
-    cart.tax = round(cart.subtotal * 0.12, 2)
-    cart.total = round(cart.subtotal + cart.tax, 2)
+    pricing_service.apply_totals(cart)
 
 
 # helper function, this will set restaurant_id of the cart to None if there are no items in cart
@@ -47,7 +45,7 @@ def add_item_to_cart(customer_id: int, restaurant_id: UUID, item_name: str, quan
 
     validate_customer(customer_id)
 
-    if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
+    if not pricing_service.is_valid_quantity(quantity):
         raise InvalidRequestError("Quantity must be a positive integer")
 
     restaurant = restaurant_services.get_restaurant_by_id(restaurant_id)
@@ -95,7 +93,7 @@ def update_cart_item_quantity(customer_id: int, item_name: str, quantity: int):
 
     validate_customer(customer_id)
 
-    if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
+    if not pricing_service.is_valid_quantity(quantity):
         raise InvalidRequestError("Quantity must be a positive integer")
 
     cart = cart_repo.get_cart_by_customer(customer_id)

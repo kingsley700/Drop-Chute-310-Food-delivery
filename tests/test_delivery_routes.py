@@ -4,8 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.repositories import customer_repository, delivery_repo, order_repo, restaurant_repository
+from app.repositories import customer_repository, delivery_repo, driver_repo, order_repo, restaurant_repository
 from app.schemas.delivery import DeliveryStatus
+from app.schemas.driver import Driver
 from app.schemas.order import Order, OrderStatus
 from app.tokens import create_access_token
 
@@ -13,6 +14,7 @@ client = TestClient(app)
 
 SAMS_RESTAURANT = "11111111-1111-4111-8111-111111111111"
 DELIVERIES = "/deliveries"
+DRIVERS = [{"id": 1, "name": "Vassi"}, {"id": 2, "name": "Teppei"}]
 
 
 @pytest.fixture(autouse=True)
@@ -34,13 +36,12 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(order_repo, "current_filep", str(current))
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
     monkeypatch.setattr(delivery_repo, "filep", str(deliveries))
+    monkeypatch.setattr(driver_repo, "get_drivers", lambda: [Driver(**driver) for driver in DRIVERS])
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
 
     customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way", role="restaurant")  # id 1, owns Pizza Place
     customer_repository.create_customer("Alex Roy", "alex@gmail.com", "hash2", "12 Main Street", role="restaurant")    # id 2, other owner
     customer_repository.create_customer("Cal Customer", "cal@gmail.com", "hash3", "2 Test St")                       # id 3, plain customer
-    customer_repository.create_customer("Vassi", "vassi@gmail.com", "hash4", "4 Test St", role="delivery")           # id 4, driver
-    customer_repository.create_customer("Teppei", "teppei@gmail.com", "hash5", "5 Test St", role="delivery")         # id 5, driver
 
 
 def auth(customer_id):
@@ -144,13 +145,13 @@ def confirm_url(delivery_id):
 def test_owner_assigns_driver():
     delivery = create_delivery()
 
-    response = client.post(driver_url(delivery.id), json={"driver_id": 5}, headers=auth(1))
+    response = client.post(driver_url(delivery.id), json={"driver_id": 2}, headers=auth(1))
 
     assert response.status_code == 200
     body = response.json()
-    assert body["driver_id"] == 5
+    assert body["driver_id"] == 2
     assert body["driver_confirmed"] is False
-    assert delivery_repo.get_delivery_by_id(delivery.id).driver_id == 5
+    assert delivery_repo.get_delivery_by_id(delivery.id).driver_id == 2
 
 
 def test_assign_unknown_driver_is_404():
@@ -164,7 +165,7 @@ def test_assign_unknown_driver_is_404():
 
 
 def test_assign_to_unknown_delivery_is_404():
-    response = client.post(driver_url(999), json={"driver_id": 4}, headers=auth(1))
+    response = client.post(driver_url(999), json={"driver_id": 1}, headers=auth(1))
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Delivery not found"
@@ -173,7 +174,7 @@ def test_assign_to_unknown_delivery_is_404():
 def test_assign_to_completed_delivery_is_409():
     delivery = create_delivery(DeliveryStatus.completed)
 
-    response = client.post(driver_url(delivery.id), json={"driver_id": 4}, headers=auth(1))
+    response = client.post(driver_url(delivery.id), json={"driver_id": 1}, headers=auth(1))
 
     assert response.status_code == 409
     assert delivery_repo.get_delivery_by_id(delivery.id).driver_id is None
@@ -181,12 +182,12 @@ def test_assign_to_completed_delivery_is_409():
 
 def test_owner_confirms_assigned_driver():
     delivery = create_delivery()
-    client.post(driver_url(delivery.id), json={"driver_id": 4}, headers=auth(1))
+    client.post(driver_url(delivery.id), json={"driver_id": 1}, headers=auth(1))
 
     response = client.post(confirm_url(delivery.id), headers=auth(1))
 
     assert response.status_code == 200
-    assert response.json()["driver_id"] == 4
+    assert response.json()["driver_id"] == 1
     assert response.json()["driver_confirmed"] is True
     assert delivery_repo.get_delivery_by_id(delivery.id).driver_confirmed is True
 
@@ -199,7 +200,7 @@ def test_confirm_without_driver_is_409():
 
 def test_confirm_after_delivery_started_is_409():
     delivery = create_delivery()
-    client.post(driver_url(delivery.id), json={"driver_id": 4}, headers=auth(1))
+    client.post(driver_url(delivery.id), json={"driver_id": 1}, headers=auth(1))
     delivery_repo.update_delivery(delivery_repo.get_delivery_by_id(delivery.id).model_copy(update={"status": DeliveryStatus.out_for_delivery}))
 
     assert client.post(confirm_url(delivery.id), headers=auth(1)).status_code == 409
@@ -213,20 +214,20 @@ def test_confirm_unknown_delivery_is_404():
 def test_driver_routes_need_sign_in():
     delivery = create_delivery()
 
-    assert client.post(driver_url(delivery.id), json={"driver_id": 4}).status_code == 401
+    assert client.post(driver_url(delivery.id), json={"driver_id": 1}).status_code == 401
     assert client.post(confirm_url(delivery.id)).status_code == 401
 
 
 @pytest.mark.parametrize("customer_id", [2, 3])  # owner of a different restaurant, plain customer
 def test_driver_routes_not_the_owner_is_403(customer_id):
     delivery = create_delivery()
-    client.post(driver_url(delivery.id), json={"driver_id": 4}, headers=auth(1))
+    client.post(driver_url(delivery.id), json={"driver_id": 1}, headers=auth(1))
 
-    assert client.post(driver_url(delivery.id), json={"driver_id": 5}, headers=auth(customer_id)).status_code == 403
+    assert client.post(driver_url(delivery.id), json={"driver_id": 2}, headers=auth(customer_id)).status_code == 403
     assert client.post(confirm_url(delivery.id), headers=auth(customer_id)).status_code == 403
 
     saved = delivery_repo.get_delivery_by_id(delivery.id)
-    assert (saved.driver_id, saved.driver_confirmed) == (4, False)
+    assert (saved.driver_id, saved.driver_confirmed) == (1, False)
 
 
 def test_assign_bad_body_is_422():
@@ -234,7 +235,7 @@ def test_assign_bad_body_is_422():
 
     assert client.post(driver_url(delivery.id), json={}, headers=auth(1)).status_code == 422
     assert client.post(driver_url(delivery.id), json={"driver_id": "abc"}, headers=auth(1)).status_code == 422
-    assert client.post(driver_url("abc"), json={"driver_id": 4}, headers=auth(1)).status_code == 422
+    assert client.post(driver_url("abc"), json={"driver_id": 1}, headers=auth(1)).status_code == 422
 
 
 def test_driver_response_codes_are_documented():
@@ -264,7 +265,7 @@ def complete_url(delivery_id):
 
 def confirmed_delivery():
     delivery = create_delivery()
-    client.post(driver_url(delivery.id), json={"driver_id": 4}, headers=auth(1))
+    client.post(driver_url(delivery.id), json={"driver_id": 1}, headers=auth(1))
     client.post(confirm_url(delivery.id), headers=auth(1))
     return delivery
 
@@ -283,7 +284,7 @@ def test_delivery_can_be_tracked_by_id_and_by_order(customer_id):
     assert body["status"] == "driver_confirmed"
     assert body["order"]["id"] == delivery.order_id
     assert body["order"]["status"] == "ready"
-    assert body["driver"] == {"id": 4, "name": "Vassi"}
+    assert body["driver"] == {"id": 1, "name": "Vassi"}
 
 
 def test_tracking_before_driver_is_assigned_has_no_driver():
@@ -337,7 +338,7 @@ def test_owner_moves_confirmed_delivery_out_for_delivery():
 
 def test_out_for_delivery_without_confirmed_driver_is_409():
     delivery = create_delivery()
-    client.post(driver_url(delivery.id), json={"driver_id": 4}, headers=auth(1))
+    client.post(driver_url(delivery.id), json={"driver_id": 1}, headers=auth(1))
 
     response = client.patch(status_url(delivery.id), json={"status": "out_for_delivery"}, headers=auth(1))
 

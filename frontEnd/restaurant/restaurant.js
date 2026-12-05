@@ -24,7 +24,11 @@ async function loadRestaurants() {
             "Unable to load restaurants. Please try again.";
     }
 }
-loadRestaurants();
+requireRole("restaurant").then(user => {
+    if (user) {
+        loadRestaurants();
+    }
+});
 
 
 const createForm = document.getElementById(

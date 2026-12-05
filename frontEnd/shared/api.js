@@ -58,3 +58,44 @@ function getCustomerId() {
         return null;
     }
 }
+
+
+async function requireRole(role) {
+    const loginPage = "../auth/login.html";
+    const roleHome = {
+        customer: "../customer/customer.html",
+        restaurant: "../restaurant/restaurant.html",
+        delivery: "../driver/driver.html",
+    };
+
+    // hide the page until we know who is signed in, so nothing flashes before a redirect
+    document.documentElement.style.visibility = "hidden";
+
+    if (!getToken()) {
+        window.location.href = loginPage;
+        return null;
+    }
+
+    try {
+        const response = await apiFetch("/auth/me");
+        if (!response.ok) {
+            clearToken();
+            window.location.href = loginPage;
+            return null;
+        }
+
+        const user = await response.json();
+        if (user.role !== role) {
+            window.location.href = roleHome[user.role] || loginPage;
+            return null;
+        }
+
+        document.documentElement.style.visibility = "";
+        return user;
+    } catch (error) {
+        console.error(error);
+        document.documentElement.style.visibility = "";
+        alert("Could not reach the server. Please try again.");
+        return null;
+    }
+}

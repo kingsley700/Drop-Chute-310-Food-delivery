@@ -871,19 +871,5 @@
     "cuisine": "Italian",
     "items": [],
     "id": "8842ffd5-a4c3-462d-8cde-08ff55617537"
-  },
-  {
-    "name": "aaa",
-    "cuisine": "aa",
-    "items": [],
-    "owner_id": 5,
-    "id": "3ff98cde-e677-474d-a2d3-d5fd71a07a12"
-  },
-  {
-    "name": "abc",
-    "cuisine": "abcs",
-    "items": [],
-    "owner_id": 5,
-    "id": "c4b6f350-d9ff-4b03-9a2e-a2f3c9fe4446"
   }
 ]

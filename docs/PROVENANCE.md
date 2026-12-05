@@ -433,3 +433,142 @@ Entry 40
 - Influence: Gave example code for the page using the GET /order/restaurant and PATCH /order/{order_id}/status endpoints, showing only the next status button, showed API errors and reloaded the list after a change, and sent signed-out users to the login page.
 - Validation: Tested in the browser with a restaurant account and a customer account.
 - PR: #303
+
+Entry 41
+- Student(s): Vassilios Simeonidis
+- Artifact: tests/test_reports.py. 
+- Label: AI-REVISED
+- AI tool: chatgpt
+- Purpose: changed the endpoint names in the testing files, as well as some function input outputs
+- Influence: ai only changed some locations and inputs
+- Validation: double checked tests, and double checked that they matched
+- PR: #314
+
+Entry 42
+- Student: Teppei Onishi
+- Artifact: app/schemas/order.py, app/schemas/delivery.py, app/services/order_service.py, tests/test_order_cancel.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to update the task list to match the merged delivery work, then plan and build the cancel rule in the order service.
+- Influence: Checks that a delivery and its order always match, so cancelling an order mid-delivery would leave the delivery stuck. Suggested a cancelled delivery status that counts as finished, and gave example code for the cancellable statuses, cancel_order, and the service tests.
+- Validation: Ran the full test suite.
+- PR: #312
+
+
+Entry 43
+- Student: Teppei Onishi
+- Artifact: app/api/routes/order_routes.py, tests/test_order_status_routes.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build the cancel order endpoint, so signed-in customers can cancel their own orders through the API.
+- Influence: Suggested the /order/me/orders/{order_id}/cancel route with the customer taken from the token, since the other customer order routes are not secured yet, and gave example code for the route and its API tests.
+- Validation: Ran the full test suite. 
+- PR: #313
+
+
+Entry 43
+- Student: Teppei Onishi
+- Artifact: frontEnd/orders/order-details.html, frontEnd/orders/order-details.js
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to plan and build the cancel button on the order details page, so customers can cancel an eligible order from the frontend.
+- Influence: Gave example code for a Cancel Order button that only shows for cancellable statuses (one list in the page matching the backend's cancellable statuses), asks the customer to confirm, and reloads the order so the new status and the button stay correct.
+- Validation: Tested in the browser as a customer.
+- PR: #315
+
+
+Entry 44
+- Student: Rayan Cooper
+- Artifact: tests\test_checkout.py, docs\README.md
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: Used to write appropriate tests, alongside formatting and correcting what was added to the README.
+- Influence: Wrote certain tests and corrected errors I'd made in certain parts. I verified that the README was correct and no
+  major changes were issued that required adjusting.
+- Validation: Read over the modified tests and understood where I'd gone wrong, as well as checking the AI's tests
+- PR: #318
+
+Entry 45
+- Student: Rayan Cooper
+- Artifact: tests\test_order_creation.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
+- Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
+  a second run to ensure to errors exist.
+- PR: #319
+
+Entry 46
+- Student: Rayan Cooper
+- Artifact: frontEnd\driver\driver.html, frontEnd\driver\driver.js, tests\conftest.py, tests\test_driver_flow.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
+- Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
+  a second run to ensure to errors exist.
+- PR: #325
+
+Entry 47
+- Student: Rayan Cooper
+- Artifact: frontEnd\shared\format.js, frontEnd\orders\order-management.js, frontEnd\orders\order-history.js, 
+  frontEnd\orders\order-details.js, frontEnd\orders\order-details.html, frontEnd\driver\driver.js, frontEnd\driver\driver.html
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: To create the front end in HTML and JavaScript in a well ordered and sorted method. Made multiple changes based on how
+  the end result should look/come out
+- Validation: Went through the front and back end to ensure that everything works as expected and required. Signed in through multiple accounts and created some to ensure safety.
+- PR: #325
+
+Entry 48
+- Student: Teppei Onishi
+- Artifact: tests/test_unavailable_item.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check the M3 testing requirements against the existing tests, find what was missing for the unavailable menu item, and write integration tests for it.
+- Influence: Gave example code for tests, covering placing an order with an unavailable item, a cart with one unavailable item, and an item made unavailable after it was added to the cart.
+- Validation: Ran the new tests and the full test suite.
+- PR: #325
+
+
+Entry 49
+- Student: Teppei Onishi
+- Artifact: app/main.py, app/api/routes/order_routes.py, tests/test_order_creation.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check the M3 persistence failure requirements against the existing tests, and add what was missing so a failed order save is tested through the API.
+- Influence: Gave example code for an error handler that returns a JSON 500 when a data file cannot be saved, documented the 500 on the create order endpoint, and gave a test that makes the order save and the cart clear fail and checks the error, that no order is saved or shown in history, and that the cart is unchanged.
+- Validation: Ran the new test and the full test suite.
+- PR: #327
+
+
+Entry 50
+- Student: Teppei Onishi
+- Artifact: tests/test_multiple_sub_tests.py (renamed from tests/tests_multiple_sub_tests.py)
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to check why the multi-step workflow tests, including the regression test that never ran, and to update them so pytest runs them and they pass.
+- Influence: Found that pytest never collected the file because its name started with "tests_", and that all four tests failed when run because they used removed routes, the old order_repo.filep, and restaurant ids that did not exist. Gave example code that combines the fixtures into one that points every repository at temp files including the split order files, uses the current routes with a separate restaurant owner account.
+- Validation: Ran the four tests and the full test suite.
+- PR: #328
+
+
+Entry 51
+- Student: vassilios simeonidis
+- Artifact: restaurant_services.py, restaurant_routes.py
+- Label: AI-assited
+- AI tool: chatgpt
+- Purpose: move code over from api layer to service
+- Influence: ai did not write code, it just moved existing code into service
+- Validation: manual double check for each function.
+- PR:#330
+
+
+Entry 52
+- Student: Teppei Onishi
+- Artifact: frontEnd/shared/api.js, frontEnd/shared/app.js, frontEnd/customer/customer.js, frontEnd/restaurant/restaurant.js, frontEnd/driver/driver.js
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Used it to find why the customer and restaurant pages opened from the index without signing in while the driver page asked for login, to fix the console errors on the index page, and to check that the changes did not affect the authentication and authorization rules.
+- Influence: Found that the restaurant page had no sign-in check and the customer page sent signed-out users back to the index instead of to login. Gave example code for a shared requireRole check in api.js used by the customer, restaurant and driver pages, which goes to the login page when signed out or the session has expired and to the account's own page for the wrong role. Found that the old restaurant manager code in shared/app.js used elements the index page does not have and caused both console errors, and gave the lines to remove. Checked the backend role checks to confirm the frontend check matches them and that they are unchanged.
+- Validation: Reviewed the diff with Claude, and checked in the browser that each page goes to the login page when signed out, goes to the account's own page when signed in with another role, and loads normally with the right role. Checked that the index page shows the restaurant list with no console errors. Backend tests are unchanged and still pass.
+- PR: #331

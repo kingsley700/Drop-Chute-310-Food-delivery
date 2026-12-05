@@ -18,24 +18,6 @@
     "role": "restaurant"
   },
   {
-    "id": 3,
-    "name": "Demo Reporting",
-    "email": "reporting@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$Fc56UZR7G0vYUqGfBx7MtQ$9cuAdMwQpr5IWkXEexle9+FDeG5uWDmcIm+87PjM/88",
-    "delivery_address": "100 Demo Street, Kelowna",
-    "is_active": true,
-    "role": "reporting"
-  },
-  {
-    "id": 4,
-    "name": "Demo Admin",
-    "email": "admin@dropchute.com",
-    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$uiZsbPC4fSLl5qhG5oLqRA$3aqV7wJ2EExeSFOns+sDgdvef7FCASKEBpkDp14Zq1Y",
-    "delivery_address": "100 Demo Street, Kelowna",
-    "is_active": true,
-    "role": "admin"
-  },
-  {
     "id": 5,
     "name": "Vassi",
     "email": "vassi@dropchute.com",

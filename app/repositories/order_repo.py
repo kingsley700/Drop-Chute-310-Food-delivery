@@ -1,4 +1,5 @@
 import json
+import os
 
 from app.schemas.order import Order, OrderStatus
 
@@ -15,9 +16,17 @@ def _read_data(path):
 
 
 def _write_data(path, orders):
-    """Writes orders to a JSON file."""
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(orders, file, indent=2)
+    """Writes orders to a JSON file. Writes to a temporary file first and then swaps it in,
+    so a failed write leaves the old file untouched instead of a half-written one."""
+    temp_path = path + ".tmp"
+    try:
+        with open(temp_path, "w", encoding="utf-8") as file:
+            json.dump(orders, file, indent=2)
+        os.replace(temp_path, path)
+    except Exception:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        raise
 
 
 def get_orders():
@@ -60,6 +69,17 @@ def create_order(order):
     _write_data(current_filep, records)
 
     return order
+
+
+def delete_order(order_id: int):
+    """Removes an order from current orders. Only used to undo an order that was just created.
+    Returns True if it was removed."""
+    records = _read_data(current_filep)
+    remaining = [record for record in records if record["id"] != order_id]
+    if len(remaining) == len(records):
+        return False
+    _write_data(current_filep, remaining)
+    return True
 
 
 def update_order(order):

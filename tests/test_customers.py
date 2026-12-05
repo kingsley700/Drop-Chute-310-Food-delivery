@@ -117,7 +117,7 @@ def test_different_emails_register():
 
 
 # API tests
-def test_register_customer():
+def test_register_customer_route():
     response = client.post("/customers", json=valid_data())
 
     assert response.status_code == 201

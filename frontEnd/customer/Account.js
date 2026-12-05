@@ -89,7 +89,12 @@ deactivateButton.addEventListener("click", async function () {
             window.location.href = LOGIN_PAGE;
             return;
         }
-        pageError.textContent = errorMessageFor(response.status);
+        if (response.status === 409) {
+            // a driver still on a delivery, the server says why
+            pageError.textContent = (await response.json()).detail;
+        } else {
+            pageError.textContent = errorMessageFor(response.status);
+        }
     } catch (networkError) {
         pageError.textContent = "Could not reach the server. Check your connection and try again.";
     }
@@ -97,4 +102,24 @@ deactivateButton.addEventListener("click", async function () {
     deactivateButton.disabled = false;
 });
 
+// drivers go back to the driver page instead of the restaurant list
+async function setBackLink() {
+    try {
+        const response = await apiFetch("/auth/me");
+        if (response.ok && (await response.json()).role === "delivery") {
+            const backLink = document.getElementById("back-link");
+            backLink.href = "../driver/driver.html";
+            backLink.textContent = "Back to driver page";
+        }
+    } catch (networkError) {
+        // keep the default link
+    }
+}
+
+document.getElementById("sign-out-button").addEventListener("click", function () {
+    clearToken();
+    window.location.href = LOGIN_PAGE;
+});
+
 loadAccount();
+setBackLink();

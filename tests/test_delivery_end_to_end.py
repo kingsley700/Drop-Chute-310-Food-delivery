@@ -1,5 +1,3 @@
-import json
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -64,12 +62,13 @@ def register_and_sign_in(name, email, role):
 
 
 def test_customer_to_received_order_and_report(files):
-    #Customer and restaurant owner sign up and sign in
+    #Driver, customer and restaurant owner sign up and sign in. The driver is account 1
+    driver_id, driver = register_and_sign_in("Vassi", "vassi@gmail.com", "delivery")
+    assert driver_id == 1
     customer_id, customer = register_and_sign_in(
         "Cal Customer", "cal@gmail.com", "customer"
     )
     _, owner = register_and_sign_in("Sam Owner", "sam@gmail.com", "restaurant")
-    driver_id, _ = register_and_sign_in("Vassi Driver", "vassi@gmail.com", "delivery")
 
     #Owner builds menu
     restaurant = client.post(
@@ -92,7 +91,7 @@ def test_customer_to_received_order_and_report(files):
     )
     assert cart.status_code == 200
     assert client.post("/checkout/validate", headers=customer).status_code == 200
-    order = client.post(f"/order/customers/{customer_id}/orders")
+    order = client.post(f"/order/customers/{customer_id}/orders", headers=customer)
     assert order.status_code == 200
     order_id = order.json()["id"]
     assert order.json()["status"] == "processing"
@@ -111,7 +110,7 @@ def test_customer_to_received_order_and_report(files):
     delivery_id = delivery.json()["id"]
     assert (
         client.post(
-            f"/deliveries/{delivery_id}/driver", json={"driver_id": driver_id}, headers=owner
+            f"/deliveries/{delivery_id}/driver", json={"driver_id": 1}, headers=owner
         ).status_code
         == 200
     )
@@ -133,7 +132,7 @@ def test_customer_to_received_order_and_report(files):
     assert tracked["id"] == delivery_id
     assert tracked["status"] == "out_for_delivery"
     assert tracked["order"]["status"] == "out_for_delivery"
-    assert tracked["driver"]["name"] == "Vassi Driver"
+    assert tracked["driver"]["name"] == "Vassi"
 
     # Arrives
     completed = client.post(f"/deliveries/{delivery_id}/complete", headers=owner)
@@ -144,16 +143,7 @@ def test_customer_to_received_order_and_report(files):
     assert (tracked["status"], tracked["order"]["status"]) == ("completed", "received")
 
     # Reports count it
-    reporter = customer_repository.create_customer(
-        "Rae Reports",
-        "rae@gmail.com",
-        hash_password("Password123"),
-        "2 Test St",
-        role="reporting",
-    )
-    reports = {"Authorization": "Bearer " + create_access_token(reporter.id)}
-
-    revenue = client.get("/reports/revenue", headers=reports)
+    revenue = client.get("/reports/revenue", headers=owner)
     assert revenue.status_code == 200
     assert revenue.json() == [
         {
@@ -162,3 +152,20 @@ def test_customer_to_received_order_and_report(files):
             "revenue": 30.0,
         }
     ]
+
+    # Rae creates her own restaurant
+    reporter = customer_repository.create_customer(
+        "Rae Reports",
+        "rae@gmail.com",
+        hash_password("Password123"),
+        "2 Test St",
+        role="restaurant",
+    )
+    reports = {"Authorization": "Bearer " + create_access_token(reporter.id)}
+
+    rae_restaurant = client.post(
+        "/restaurants",
+        json={"name": "Rae's Restaurant", "cuisine": "Greek"},
+        headers=reports,
+    )
+    assert rae_restaurant.status_code == 201

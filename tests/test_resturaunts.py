@@ -342,7 +342,9 @@ def test_update_unknown_restaurant_service(restaurant_file):
 
 def test_delete_restaurant_service(restaurant_file):
     assert service.delete_restaurant(BAMBOO_CHOPSTICKS_ID) is True
-    assert service.delete_restaurant(UNKNOWN_ID) is False
+
+    with pytest.raises(NotFoundError):
+        service.delete_restaurant(UNKNOWN_ID)
 
 
 def test_add_item_service(restaurant_file):
