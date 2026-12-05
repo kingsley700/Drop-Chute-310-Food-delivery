@@ -1,11 +1,10 @@
 from fastapi import APIRouter, Depends
-
 from app.api.routes.restaurant_routes import NOT_SIGNED_IN
 from app.schemas.customerschema import Customer
 from app.schemas.delivery import TrackedOrderResponse
 from app.schemas.order import OrderResponse, OrderStatusUpdate
 from app.services import delivery_service, order_service
-from app.services.auth_service import require_roles, CustomerAccount
+from app.services.auth_service import require_roles, get_current_customer
 
 router = APIRouter(prefix="/order", tags=["order"])
 
@@ -32,7 +31,10 @@ NOT_YOUR_ACCOUNT = {"description": "customer_id is not the signed-in customer"}
         500: {"description": "The order could not be saved. No order is created and the cart is unchanged"},
     },
 )
-def create_order(customer_id: int, customer: CustomerAccount):
+def create_order(
+    customer_id: int,
+    customer: Customer = Depends(get_current_customer)
+):
     return order_service.create_order(customer.id)
 
 
@@ -48,7 +50,10 @@ def create_order(customer_id: int, customer: CustomerAccount):
         403: NOT_YOUR_ACCOUNT,
     },
 )
-def get_order_history(customer_id: int, customer: CustomerAccount):
+def get_order_history(
+    customer_id: int,
+    customer: Customer = Depends(get_current_customer)
+):
     return delivery_service.with_delivery(order_service.get_order_history(customer.id))
 
 
@@ -65,11 +70,15 @@ def get_order_history(customer_id: int, customer: CustomerAccount):
         404: {"description": "Order not found"},
     },
 )
-def get_order(customer_id: int, order_id: int, customer: CustomerAccount):
+def get_order(
+    customer_id: int,
+    order_id: int,
+    customer: Customer = Depends(get_current_customer)
+):
     return delivery_service.with_delivery([order_service.get_order_by_id(customer.id, order_id)])[0]
 
 
-# right now its signed in customer (/me)
+# cancels an order
 @router.post(
     "/me/orders/{order_id}/cancel",
     response_model=OrderResponse,

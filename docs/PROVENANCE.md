@@ -550,3 +550,14 @@ Entry 50
 - Influence: Found that pytest never collected the file because its name started with "tests_", and that all four tests failed when run because they used removed routes, the old order_repo.filep, and restaurant ids that did not exist. Gave example code that combines the fixtures into one that points every repository at temp files including the split order files, uses the current routes with a separate restaurant owner account.
 - Validation: Ran the four tests and the full test suite.
 - PR: #328
+
+
+Entry 51
+- Student: vassilios simeonidis
+- Artifact: restaurant_services.py, restaurant_routes.py
+- Label: AI-assited
+- AI tool: chatgpt
+- Purpose: move code over from api layer to service
+- Influence: ai did not write code, it just moved existing code into service
+- Validation: manual double check for each function.
+- PR:#330

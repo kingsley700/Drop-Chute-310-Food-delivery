@@ -1,8 +1,6 @@
 from typing import Annotated
-
 from fastapi import APIRouter, Depends
 from fastapi.security import OAuth2PasswordRequestForm
-
 from app.schemas.auth_schema import TokenResponse
 from app.schemas.customerschema import Customer
 from app.services.auth_service import get_current_customer, login_customer

@@ -1,7 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
-
+from fastapi import APIRouter, Depends, Response
 from app.exceptions import ConflictError
-from app.services.auth_service import require_roles
+from app.services.auth_service import get_current_customer
 from app.schemas.customerschema import (
     Customer,
     CustomerCreate,
@@ -12,8 +11,8 @@ from app.services import customer_services, delivery_service
 
 router = APIRouter(prefix="/customers", tags=["customer"])
 
-# customers and drivers manage their own account here
-ACCOUNT_ROLES = ("customer", "delivery")
+# customers, drivers, restaurant manage their own account here
+ACCOUNT_ROLES = ("customer", "delivery", "restaurant")
 
 
 @router.post(
@@ -31,10 +30,7 @@ ACCOUNT_ROLES = ("customer", "delivery")
 )
 def register_customer(data: CustomerCreate):
     """Creates a customer account from the registration request"""
-    try:
-        return customer_services.register_customer(data)
-    except ConflictError as error:
-        raise HTTPException(status_code=409, detail=str(error))
+    return customer_services.register_customer(data)
 
 
 @router.get(
@@ -48,7 +44,7 @@ def register_customer(data: CustomerCreate):
     },
 )
 def get_my_customer(
-    customer: Customer = Depends(require_roles(*ACCOUNT_ROLES))
+    customer: Customer = Depends(get_current_customer)
 ):
     """Returns the signed-in account's own details."""
     return customer_services.get_customer(customer.id)
@@ -68,7 +64,7 @@ def get_my_customer(
 )
 def update_my_customer(
     data: CustomerUpdate,
-    customer: Customer = Depends(require_roles(*ACCOUNT_ROLES)),
+    customer: Customer = Depends(get_current_customer),
 ):
     """Changes the signed-in account's delivery address."""
     return customer_services.update_customer(customer.id, data)
@@ -89,7 +85,7 @@ def update_my_customer(
     },
 )
 def deactivate_my_customer(
-    customer: Customer = Depends(require_roles(*ACCOUNT_ROLES))
+    customer: Customer = Depends(get_current_customer)
 ):
     """Deactivates the signed-in account. The account is kept, not deleted."""
     if customer.role == "delivery" and delivery_service.get_driver_active_delivery(customer.id):

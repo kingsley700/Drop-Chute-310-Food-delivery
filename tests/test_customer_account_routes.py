@@ -131,9 +131,4 @@ def test_driver_cannot_deactivate_during_a_delivery(driver):
     assert delivery_repo.get_delivery_by_id(delivery.id).driver_id == driver.id
 
 
-def test_restaurant_account_cannot_use_customer_account_routes():
-    owner = customer_repository.create_customer("Ron Owner", "ron@gmail.com", "hash4", "5 St", role="restaurant")
 
-    assert client.get("/customers/me", headers=auth(owner.id)).status_code == 403
-    assert client.patch("/customers/me", json={"delivery_address": "x"}, headers=auth(owner.id)).status_code == 403
-    assert client.post("/customers/me/deactivate", headers=auth(owner.id)).status_code == 403
