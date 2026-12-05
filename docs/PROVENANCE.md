@@ -434,8 +434,17 @@ Entry 40
 - Validation: Tested in the browser with a restaurant account and a customer account.
 - PR: #303
 
-
 Entry 41
+- Student(s): Vassilios Simeonidis
+- Artifact: tests/test_reports.py. 
+- Label: AI-REVISED
+- AI tool: chatgpt
+- Purpose: changed the endpoint names in the testing files, as well as some function input outputs
+- Influence: ai only changed some locations and inputs
+- Validation: double checked tests, and double checked that they matched
+- PR: #314
+
+Entry 42
 - Student: Teppei Onishi
 - Artifact: app/schemas/order.py, app/schemas/delivery.py, app/services/order_service.py, tests/test_order_cancel.py
 - Label: AI-Generated
@@ -446,7 +455,7 @@ Entry 41
 - PR: #312
 
 
-Entry 42
+Entry 43
 - Student: Teppei Onishi
 - Artifact: app/api/routes/order_routes.py, tests/test_order_status_routes.py
 - Label: AI-Generated

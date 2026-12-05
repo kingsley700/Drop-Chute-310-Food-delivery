@@ -1,7 +1,3 @@
-const customerId = getCustomerId();
-
-
-
 // loads one report into its table, shows a message for errors or empty results
 async function loadReport(path, statusId, tableId, emptyMessage, buildRow) {
     const status = document.getElementById(statusId);
@@ -13,11 +9,13 @@ async function loadReport(path, statusId, tableId, emptyMessage, buildRow) {
 
         if (!response.ok) {
             status.textContent = data.detail || "Could not load report.";
+            table.hidden = true;
             return;
         }
 
         if (data.length === 0) {
             status.textContent = emptyMessage;
+            table.hidden = true;
             return;
         }
 
@@ -28,9 +26,9 @@ async function loadReport(path, statusId, tableId, emptyMessage, buildRow) {
     } catch (error) {
         console.error(error);
         status.textContent = "Unable to load report.";
+        table.hidden = true;
     }
 }
-
 
 
 function makeRow(values) {
@@ -78,15 +76,21 @@ document.getElementById("back-button").addEventListener("click", () => {
 });
 
 
-if (customerId === null) {
-    window.location.href = "../auth/login.html";
+// shows message when not authenticated
+if (!localStorage.getItem("access_token")) {
+    document.getElementById("reports-content").hidden = true;
+    document.getElementById("auth-message").hidden = false;
 } else {
-    loadReport("/reports/revenue", "revenue-status", "revenue-table",
-        "No received orders yet, so there is no revenue to show.", revenueRow);
+    async function loadReports() {
+        loadReport("/reports/revenue", "revenue-status", "revenue-table",
+            "No received orders yet, so there is no revenue to show.", revenueRow);
 
-    loadReport("/reports/most-ordered-items", "items-status", "items-table",
-        "No received orders yet, so there are no items to rank.", itemRow);
+        loadReport("/reports/most-ordered-items", "items-status", "items-table",
+            "No received orders yet, so there are no items to rank.", itemRow);
 
-    loadReport("/reports/order-status-counts", "status-counts-status", "status-counts-table",
-        "No orders yet, so there are no counts to show", statusCountRow);
+        loadReport("/reports/order-status-counts", "status-counts-status", "status-counts-table",
+            "No orders yet, so there are no counts to show.", statusCountRow);
+    }
+
+    loadReports();
 }

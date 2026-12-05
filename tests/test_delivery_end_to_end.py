@@ -150,16 +150,7 @@ def test_customer_to_received_order_and_report(files):
     assert (tracked["status"], tracked["order"]["status"]) == ("completed", "received")
 
     # Reports count it
-    reporter = customer_repository.create_customer(
-        "Rae Reports",
-        "rae@gmail.com",
-        hash_password("Password123"),
-        "2 Test St",
-        role="reporting",
-    )
-    reports = {"Authorization": "Bearer " + create_access_token(reporter.id)}
-
-    revenue = client.get("/reports/revenue", headers=reports)
+    revenue = client.get("/reports/revenue", headers=owner)
     assert revenue.status_code == 200
     assert revenue.json() == [
         {
@@ -168,3 +159,20 @@ def test_customer_to_received_order_and_report(files):
             "revenue": 30.0,
         }
     ]
+
+    # Rae creates her own restaurant
+    reporter = customer_repository.create_customer(
+        "Rae Reports",
+        "rae@gmail.com",
+        hash_password("Password123"),
+        "2 Test St",
+        role="restaurant",
+    )
+    reports = {"Authorization": "Bearer " + create_access_token(reporter.id)}
+
+    rae_restaurant = client.post(
+        "/restaurants",
+        json={"name": "Rae's Restaurant", "cuisine": "Greek"},
+        headers=reports,
+    )
+    assert rae_restaurant.status_code == 201
