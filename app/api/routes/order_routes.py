@@ -4,28 +4,65 @@ from app.api.routes.restaurant_routes import NOT_SIGNED_IN
 from app.schemas.customerschema import Customer
 from app.schemas.order import OrderResponse, OrderStatusUpdate
 from app.services import order_service
-from app.services.auth_service import require_roles
+from app.services.auth_service import require_roles, CustomerAccount
 
-router = APIRouter()
 router = APIRouter(prefix="/order", tags=["order"])
+
+NOT_YOUR_ACCOUNT = {"description": "customer_id is not the signed-in customer"}
 
 
 # Create order
-@router.post("/customers/{customer_id}/orders", response_model=OrderResponse)
-def create_order(customer_id: int):
-    return order_service.create_order(customer_id)
+@router.post(
+    "/customers/{customer_id}/orders",
+    response_model=OrderResponse,
+    summary="Place an order from your cart",
+    description="Validates the signed-in customer's cart against the current menu, saves an order in the "
+    "processing status with its own id and transaction id, and then clears the cart. The order keeps a snapshot "
+    "of each item's name, price and quantity, the subtotal, tax and total, the restaurant name and the delivery "
+    "address, so later changes to the menu, restaurant or address do not change it. If the order cannot be saved "
+    "the cart is left unchanged. Submitting again after an order is placed is rejected because the cart is empty.",
+    responses={
+        400: {"description": "Cart is empty (including a repeated submit), not active or has no restaurant, "
+              "or a menu item is unavailable"},
+        401: NOT_SIGNED_IN,
+        403: NOT_YOUR_ACCOUNT,
+        404: {"description": "Cart, restaurant or menu item not found"},
+        422: {"description": "A cart item has a quantity that is not a positive whole number"},
+    },
+)
+def create_order(customer_id: int, customer: CustomerAccount):
+    return order_service.create_order(customer.id)
 
 
 # Retrieve order history
-@router.get("/customers/{customer_id}/orders", response_model=list[OrderResponse])
-def get_order_history(customer_id: int):
-    return order_service.get_order_history(customer_id)
+@router.get(
+    "/customers/{customer_id}/orders",
+    response_model=list[OrderResponse],
+    summary="List your orders",
+    description="Lists the signed-in customer's orders, newest first, including received and cancelled orders.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: NOT_YOUR_ACCOUNT,
+    },
+)
+def get_order_history(customer_id: int, customer: CustomerAccount):
+    return order_service.get_order_history(customer.id)
 
 
 # Retrieve individual order
-@router.get("/customers/{customer_id}/orders/{order_id}", response_model=OrderResponse)
-def get_order(customer_id: int, order_id: int):
-    return order_service.get_order_by_id(customer_id, order_id)
+@router.get(
+    "/customers/{customer_id}/orders/{order_id}",
+    response_model=OrderResponse,
+    summary="Get one of your orders",
+    description="Returns one of the signed-in customer's orders as it was saved at checkout.",
+    responses={
+        401: NOT_SIGNED_IN,
+        403: {"description": "customer_id is not the signed-in customer, or the order belongs to another customer"},
+        404: {"description": "Order not found"},
+    },
+)
+def get_order(customer_id: int, order_id: int, customer: CustomerAccount):
+    return order_service.get_order_by_id(customer.id, order_id)
 
 
 # right now its signed in customer (/me)

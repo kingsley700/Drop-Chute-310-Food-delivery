@@ -164,8 +164,8 @@ def test_customer_cancels_order_and_it_stays_in_history_and_details():
 
     assert response.status_code == 200
     assert response.json()["status"] == "cancelled"
-    assert client.get("/order/customers/3/orders").json()[0]["status"] == "cancelled"
-    assert client.get(f"/order/customers/3/orders/{order.id}").json()["status"] == "cancelled"
+    assert client.get("/order/customers/3/orders", headers=auth(3)).json()[0]["status"] == "cancelled"
+    assert client.get(f"/order/customers/3/orders/{order.id}", headers=auth(3)).json()["status"] == "cancelled"
 
 
 def test_rejected_cancel_leaves_orders_unchanged():

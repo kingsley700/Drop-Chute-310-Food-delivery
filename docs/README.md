@@ -80,9 +80,9 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | PATCH | `/customers/{customer_id}/cart/items/{item_name}`  | Update a cart item's quantity                                |
 | DELETE | `/customers/{customer_id}/cart/items/{item_name}` | Remove an item from the active cart                          |
 | POST | `/checkout/validate`                                | Validate the signed-in customer's cart and reprice it from the current menu |
-| POST | `/customers/{customer_id}/orders`                   | Place an order from the active cart                          |
-| GET | `/customers/{customer_id}/orders`                    | List the customer's orders                                   |
-| GET | `/customers/{customer_id}/orders/{order_id}`         | Get details for a specific order                             |
+| POST | `/order/customers/{customer_id}/orders`             | Place an order from your cart (signed-in customer only)      |
+| GET | `/order/customers/{customer_id}/orders`              | List your orders (signed-in customer only)                   |
+| GET | `/order/customers/{customer_id}/orders/{order_id}`   | Get one of your orders (signed-in customer only)             |
 | POST | `/deliveries`                                       | Create a delivery for a ready order at a restaurant you own  |
 | POST | `/deliveries/{delivery_id}/driver`                  | Assign a driver to a delivery (moves it to driver_assigned)  |
 | POST | `/deliveries/{delivery_id}/driver/confirm`          | Confirm the assigned driver (moves it to driver_confirmed)   |
@@ -101,6 +101,20 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | 401  | Not signed in, the token is invalid or expired, or the account no longer exists or is deactivated |
 | 404  | No active cart, the restaurant no longer exists, or a menu item is no longer on the menu |
 | 422  | A cart item's quantity is not a positive whole number                                  |
+
+### Placing and viewing orders
+Placing an order runs the same checks as checkout validation, saves the order in the `processing` status with its own id and transaction id, and only then clears the cart. The order keeps a snapshot of each item's name, price and quantity, the subtotal, tax and total, the restaurant name and the delivery address, so later changes to the menu, the restaurant or the customer's address do not change it. If the order cannot be saved, the cart is left unchanged and no order is kept. Submitting the same checkout twice creates one order; the second submit is rejected because the cart is already empty.
+
+All three order endpoints need sign-in, and `customer_id` must be the signed-in customer.
+
+| Code | `POST .../orders`                                    | `GET .../orders` | `GET .../orders/{order_id}`                 |
+|------|------------------------------------------------------|------------------|---------------------------------------------|
+| 200  | Order placed and returned                            | Your orders, newest first | The order as saved at checkout     |
+| 400  | Cart is empty (including a second submit), not active or has no restaurant, or a menu item is unavailable | | |
+| 401  | Not signed in, the token is invalid or expired, or the account is deactivated | Same | Same |
+| 403  | `customer_id` is not you                             | `customer_id` is not you | `customer_id` is not you, or the order belongs to another customer |
+| 404  | Cart, restaurant or menu item not found              |                  | Order not found                             |
+| 422  | A cart item's quantity is not a positive whole number |                 |                                             |
 
 ### Delivery steps
 A delivery moves one step at a time, and its order always has the matching status. Skipping a step or going backwards returns 409, and a rejected update leaves both the delivery and the order unchanged.
