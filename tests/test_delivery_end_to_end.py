@@ -98,7 +98,7 @@ def test_customer_to_received_order_and_report(files):
     )
     assert cart.status_code == 200
     assert client.post("/checkout/validate", headers=customer).status_code == 200
-    order = client.post(f"/order/customers/{customer_id}/orders")
+    order = client.post(f"/order/customers/{customer_id}/orders", headers=customer)
     assert order.status_code == 200
     order_id = order.json()["id"]
     assert order.json()["status"] == "processing"

@@ -1,3 +1,4 @@
+from threading import Lock
 from uuid import uuid4
 from app.repositories import order_repo, customer_repository, delivery_repo
 from app.schemas.delivery import DeliveryStatus
@@ -6,35 +7,51 @@ from app.services import checkout_service, cart_service, restaurant_services
 from app.exceptions import ConflictError, NotFoundError, ForbiddenError, BadRequestError
 
 
+# Only one order is created at a time, so a checkout submitted twice cannot pass
+# validation twice before the first one clears the cart.
+_create_order_lock = Lock()
+
+
 def create_order(customer_id: int):
-    cart = checkout_service.validate_checkout(customer_id)
-    cart = checkout_service.validate_menu_items(cart)
+    """Validates and prices the cart, saves an order that snapshots it, then clears the cart.
+    The cart is only cleared after the order is saved. If the save fails the cart is untouched,
+    and if clearing the cart fails the new order is removed again, so a retry cannot create a second order."""
+    with _create_order_lock:
+        cart = checkout_service.validate_checkout(customer_id)
+        cart = checkout_service.validate_menu_items(cart)
 
-    if cart is None:
-        raise BadRequestError("Unable to create order")
+        if cart is None:
+            raise BadRequestError("Unable to create order")
 
-    customer = customer_repository.get_customer_by_id(customer_id)
-    restaurant = restaurant_services.get_restaurant_by_id(cart.restaurant_id)
+        customer = customer_repository.get_customer_by_id(customer_id)
+        restaurant = restaurant_services.get_restaurant_by_id(cart.restaurant_id)
+        if restaurant is None:
+            raise NotFoundError("Restaurant not found")
 
-    order = Order(
-        id=0,
-        customer_id=cart.customer_id,
-        restaurant_id=cart.restaurant_id,
-        items=[item.model_copy() for item in cart.items],
-        subtotal=cart.subtotal,
-        tax=cart.tax,
-        total=cart.total,
-        transaction_id=str(uuid4()),
-        status=OrderStatus.processing,
-        restaurant_name=restaurant["name"],
-        delivery_address=customer.delivery_address
-    )
+        # snapshot of the checkout, copied so later menu, restaurant or address changes do not touch it
+        order = Order(
+            id=0,
+            customer_id=cart.customer_id,
+            restaurant_id=cart.restaurant_id,
+            items=[item.model_copy() for item in cart.items],
+            subtotal=cart.subtotal,
+            tax=cart.tax,
+            total=cart.total,
+            transaction_id=str(uuid4()),
+            status=OrderStatus.processing,
+            restaurant_name=restaurant["name"],
+            delivery_address=customer.delivery_address
+        )
 
+        created_order = order_repo.create_order(order)
 
-    created_order = order_repo.create_order(order)
-    cart_service.clear_cart(customer_id)
+        try:
+            cart_service.clear_cart(customer_id)
+        except Exception:
+            order_repo.delete_order(created_order.id)
+            raise
 
-    return created_order
+        return created_order
 
 
 def get_order_by_id(customer_id: int, order_id: int):

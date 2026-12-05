@@ -4,9 +4,12 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from app.main import app
 from app.schemas.order import Order, OrderStatus
-from app.repositories import order_repo
+from types import SimpleNamespace
+from app.repositories import order_repo, customer_repository
+from app.tokens import create_access_token
 
 client = TestClient(app)
+AUTH = {"Authorization": "Bearer " + create_access_token(1)}
 
 
 @pytest.fixture
@@ -18,6 +21,7 @@ def setup(tmp_path, monkeypatch):
 
     monkeypatch.setattr(order_repo, "current_filep", str(current))
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
+    monkeypatch.setattr(customer_repository, "get_customer_by_id", lambda id: SimpleNamespace(id=id, is_active=True))
     return current, completed
 
 
@@ -47,8 +51,8 @@ def test_finished_order_moves_to_completed(setup):
     assert saved_ids(current) == []
     assert saved_ids(completed) == [order.id]
 
-    assert client.get(f"/order/customers/1/orders/{order.id}").json()["status"] == OrderStatus.received
-    assert len(client.get("/order/customers/1/orders").json()) == 1
+    assert client.get(f"/order/customers/1/orders/{order.id}", headers=AUTH).json()["status"] == OrderStatus.received
+    assert len(client.get("/order/customers/1/orders", headers=AUTH).json()) == 1
     assert create_order().id == order.id + 1
 
 

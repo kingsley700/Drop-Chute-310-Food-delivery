@@ -3,11 +3,16 @@ import pytest
 from uuid import UUID
 from fastapi.testclient import TestClient
 from app.main import app
+from app.tokens import create_access_token
 from app.repositories import order_repo, cart_repo, customer_repository, restaurant_repository
 from app.services import cart_service, restaurant_services
 
 
 client = TestClient(app)
+
+
+def auth(customer_id):
+    return {"Authorization": "Bearer " + create_access_token(customer_id)}
 
 
 @pytest.fixture
@@ -39,13 +44,13 @@ def setup(tmp_path, monkeypatch):
 
 def place_order(customer_id, restaurant_id):
     cart_service.add_item_to_cart(customer_id, restaurant_id, "Burger", 2)
-    response = client.post(f"/order/customers/{customer_id}/orders")
+    response = client.post(f"/order/customers/{customer_id}/orders", headers=auth(customer_id))
     assert response.status_code == 200
     return response.json()["id"]
 
 
 def get_order(customer_id, order_id):
-    return client.get(f"/order/customers/{customer_id}/orders/{order_id}").json()
+    return client.get(f"/order/customers/{customer_id}/orders/{order_id}", headers=auth(customer_id)).json()
 
 
 def test_new_order_saves_restaurant_name_and_address(setup):
@@ -67,7 +72,7 @@ def test_renamed_or_deleted_restaurant_does_not_change_order(setup):
     restaurant_services.update_restaurant(restaurant_id, name="New Name")
 
     assert get_order(customer.id, order_id)["restaurant_name"] == "Burger Place"
-    assert client.get(f"/order/customers/{customer.id}/orders").json()[0]["restaurant_name"] == "Burger Place"
+    assert client.get(f"/order/customers/{customer.id}/orders", headers=auth(customer.id)).json()[0]["restaurant_name"] == "Burger Place"
 
     restaurant_services.delete_restaurant(restaurant_id)
 
@@ -108,4 +113,4 @@ def test_order_without_saved_details_still_loads(setup):
     order = get_order(customer.id, 1)
     assert order["restaurant_name"] is None
     assert order["delivery_address"] is None
-    assert client.get(f"/order/customers/{customer.id}/orders").status_code == 200
+    assert client.get(f"/order/customers/{customer.id}/orders", headers=auth(customer.id)).status_code == 200
