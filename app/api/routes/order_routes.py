@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends
 
 from app.api.routes.restaurant_routes import NOT_SIGNED_IN
 from app.schemas.customerschema import Customer
+from app.schemas.delivery import TrackedOrderResponse
 from app.schemas.order import OrderResponse, OrderStatusUpdate
-from app.services import order_service
+from app.services import delivery_service, order_service
 from app.services.auth_service import require_roles, CustomerAccount
 
 router = APIRouter(prefix="/order", tags=["order"])
@@ -37,24 +38,26 @@ def create_order(customer_id: int, customer: CustomerAccount):
 # Retrieve order history
 @router.get(
     "/customers/{customer_id}/orders",
-    response_model=list[OrderResponse],
+    response_model=list[TrackedOrderResponse],
     summary="List your orders",
-    description="Lists the signed-in customer's orders, newest first, including received and cancelled orders.",
+    description="Lists the signed-in customer's orders, newest first, including received and cancelled orders. "
+    "Each order includes its delivery (step and driver's account id and name), or null before a driver is assigned.",
     responses={
         401: NOT_SIGNED_IN,
         403: NOT_YOUR_ACCOUNT,
     },
 )
 def get_order_history(customer_id: int, customer: CustomerAccount):
-    return order_service.get_order_history(customer.id)
+    return delivery_service.with_delivery(order_service.get_order_history(customer.id))
 
 
 # Retrieve individual order
 @router.get(
     "/customers/{customer_id}/orders/{order_id}",
-    response_model=OrderResponse,
+    response_model=TrackedOrderResponse,
     summary="Get one of your orders",
-    description="Returns one of the signed-in customer's orders as it was saved at checkout.",
+    description="Returns one of the signed-in customer's orders as it was saved at checkout, with its delivery "
+    "(step and driver's account id and name), or null before a driver is assigned.",
     responses={
         401: NOT_SIGNED_IN,
         403: {"description": "customer_id is not the signed-in customer, or the order belongs to another customer"},
@@ -62,7 +65,7 @@ def get_order_history(customer_id: int, customer: CustomerAccount):
     },
 )
 def get_order(customer_id: int, order_id: int, customer: CustomerAccount):
-    return order_service.get_order_by_id(customer.id, order_id)
+    return delivery_service.with_delivery([order_service.get_order_by_id(customer.id, order_id)])[0]
 
 
 # right now its signed in customer (/me)
@@ -85,17 +88,18 @@ def cancel_order(order_id: int, customer: Customer = Depends(require_roles("cust
 
 #list orders from signed in owners restaurants
 @router.get(
-    "/restaurant", 
-    response_model=list[OrderResponse],
+    "/restaurant",
+    response_model=list[TrackedOrderResponse],
     summary="List orders from your restaurants",
-    description="Lists current and completed orders for every restaurant the signed in user owns, newest first",
+    description="Lists current and completed orders for every restaurant the signed in user owns, newest first. "
+    "Each order includes its delivery (id, step and driver), or null when it has none.",
     responses={
         401: NOT_SIGNED_IN,
         403: {"description": "Restaurant role required"},
     },
 )
 def get_restaurant_orders(customer: Customer = Depends(require_roles("restaurant"))):
-    return order_service.get_owner_orders(customer.id)
+    return delivery_service.with_delivery(order_service.get_owner_orders(customer.id))
 
 
 # Move an order to its next status

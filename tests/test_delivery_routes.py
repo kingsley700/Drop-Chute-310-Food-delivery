@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.repositories import customer_repository, delivery_repo, driver_repo, order_repo, restaurant_repository
 from app.schemas.delivery import DeliveryStatus
+from app.schemas.driver import Driver
 from app.schemas.order import Order, OrderStatus
 from app.tokens import create_access_token
 
@@ -13,6 +14,7 @@ client = TestClient(app)
 
 SAMS_RESTAURANT = "11111111-1111-4111-8111-111111111111"
 DELIVERIES = "/deliveries"
+DRIVERS = [{"id": 1, "name": "Vassi"}, {"id": 2, "name": "Teppei"}]
 
 
 @pytest.fixture(autouse=True)
@@ -22,11 +24,6 @@ def setup(tmp_path, monkeypatch):
     current = tmp_path / "current_orders.json"
     completed = tmp_path / "completed_orders.json"
     deliveries = tmp_path / "deliveries.json"
-    drivers = tmp_path / "drivers.json"
-    drivers.write_text(json.dumps([
-        {"id": 1, "name": "Vassi", "phone_number": "100-000-0000"},
-        {"id": 2, "name": "Teppei", "phone_number": "999-999-9999"},
-    ]), encoding="utf-8")
     for path in (customers, current, completed, deliveries):
         path.write_text("[]", encoding="utf-8")
     restaurants.write_text(
@@ -39,7 +36,7 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(order_repo, "current_filep", str(current))
     monkeypatch.setattr(order_repo, "completed_filep", str(completed))
     monkeypatch.setattr(delivery_repo, "filep", str(deliveries))
-    monkeypatch.setattr(driver_repo, "filep", str(drivers))
+    monkeypatch.setattr(driver_repo, "get_drivers", lambda: [Driver(**driver) for driver in DRIVERS])
     monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
 
     customer_repository.create_customer("Sam Graham", "sam@gmail.com", "hash1", "755 Academy Way", role="restaurant")  # id 1, owns Pizza Place
@@ -287,7 +284,7 @@ def test_delivery_can_be_tracked_by_id_and_by_order(customer_id):
     assert body["status"] == "driver_confirmed"
     assert body["order"]["id"] == delivery.order_id
     assert body["order"]["status"] == "ready"
-    assert body["driver"] == {"id": 1, "name": "Vassi", "phone_number": "100-000-0000"}
+    assert body["driver"] == {"id": 1, "name": "Vassi"}
 
 
 def test_tracking_before_driver_is_assigned_has_no_driver():

@@ -13,3 +13,10 @@ const STATUS_LABELS = {
 function formatStatus(status) {
     return STATUS_LABELS[status] || status;
 }
+// driver line for an order, from the delivery the API returns with it (null before a driver is assigned)
+function formatDriver(delivery) {
+    if (!delivery || !delivery.driver) {
+        return "Driver: not assigned yet";
+    }
+    return `Driver: ${delivery.driver.name} (user #${delivery.driver.id})`;
+}

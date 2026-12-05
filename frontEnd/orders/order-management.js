@@ -79,43 +79,88 @@ function displayOrders(orders) {
         section.appendChild(total);
         section.appendChild(orderStatus);
 
-        //only show button for next button. Completed get none
-        const nextStatus = NEXT_STATUS[order.status];
-        if (nextStatus) {
+        if (order.delivery || order.status === "ready") {
+            const driver = document.createElement("p");
+            driver.textContent = formatDriver(order.delivery);
+            section.appendChild(driver);
+        }
+
+        const action = nextAction(order);
+        if (action.button) {
             const button = document.createElement("button");
-            button.textContent = `Move to ${formatStatus(nextStatus)}`;
+            button.textContent = action.button;
             button.addEventListener("click", () => {
-                moveOrder(order.id, nextStatus, button);
+                runAction(order.id, button, action.path, action.options);
             });
             section.appendChild(button);
+        } else if (action.note) {
+            const note = document.createElement("p");
+            note.textContent = action.note;
+            section.appendChild(note);
         }
         orderList.appendChild(section);
     }
 }
 
 
-async function moveOrder(orderId, nextStatus, button) {
+// What the restaurant can do next with an order. Ready orders get a driver, then go out with that driver.
+// Once out for delivery, the driver marks it received from the driver page.
+function nextAction(order) {
+    const delivery = order.delivery;
+
+    if (order.status === "ready") {
+        if (delivery && delivery.status === "driver_confirmed") {
+            return jsonAction("Send Out for Delivery", `/deliveries/${delivery.id}/status`, "PATCH",
+                { status: "out_for_delivery" });
+        }
+        return { button: "Assign Driver", path: `/orders/${order.id}/delivery/driver`, options: { method: "POST" } };
+    }
+
+    if (order.status === "out_for_delivery" && delivery) {
+        return { note: "Waiting for the driver to deliver it." };
+    }
+
+    //only show button for next status. Received and cancelled get none
+    const nextStatus = NEXT_STATUS[order.status];
+    if (nextStatus) {
+        return jsonAction(`Move to ${formatStatus(nextStatus)}`, `/order/${order.id}/status`, "PATCH",
+            { status: nextStatus });
+    }
+    return {};
+}
+
+
+function jsonAction(label, path, method, body) {
+    return {
+        button: label,
+        path: path,
+        options: {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        }
+    };
+}
+
+
+async function runAction(orderId, button, path, options) {
     errorMessage.textContent = "";
     button.disabled = true; //stops a double click
 
     try {
-         const response = await apiFetch(`/order/${orderId}/status`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: nextStatus })
-    });
+        const response = await apiFetch(path, options);
 
         const data = await response.json();
 
         if (!response.ok) {
-            errorMessage.textContent = `Order #${orderId}: ${data.detail || "Could not change status."}`;
+            errorMessage.textContent = `Order #${orderId}: ${data.detail || "Could not update the order."}`;
         }
 
         await loadOrders();
-    
+
     } catch (error) {
         console.error(error);
-        errorMessage.textContent = `Order #${orderId}: unable to change status.`;
+        errorMessage.textContent = `Order #${orderId}: unable to update the order.`;
         button.disabled = false;
     }
 }

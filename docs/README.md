@@ -90,6 +90,8 @@ GitHub Actions runs the test suite automatically every push and pull request (se
 | GET | `/orders/{order_id}/delivery`                        | Track an order's delivery                                    |
 | PATCH | `/deliveries/{delivery_id}/status`                 | Move a delivery to its next step, keeping its order in step  |
 | POST | `/deliveries/{delivery_id}/complete`                | Complete a delivery and mark its order received              |
+| POST | `/orders/{order_id}/delivery/driver`                | Assign the first available driver to a ready order you own   |
+| GET | `/deliveries/me/current`                             | The signed-in driver's current delivery, or null             |
 
 ### Checkout validation
 `POST /checkout/validate` checks the signed-in customer's active cart and returns it with prices taken from the current menu (not the cart). The subtotal, tax (12%) and total are recalculated and rounded to two decimals, using the same calculation as the cart. The cart itself is not changed.
@@ -125,7 +127,26 @@ A delivery moves one step at a time, and its order always has the matching statu
 | `driver_assigned`  | `ready`            | `POST /deliveries/{delivery_id}/driver`                          |
 | `driver_confirmed` | `ready`            | `POST /deliveries/{delivery_id}/driver/confirm`                  |
 | `out_for_delivery` | `out_for_delivery` | `PATCH /deliveries/{delivery_id}/status`, needs a confirmed driver |
-| `completed`        | `received`         | `POST /deliveries/{delivery_id}/complete`, order moves to completed orders and is counted in the reports |
+| `completed`        | `received`         | `POST /deliveries/{delivery_id}/complete` by the driver or the restaurant owner, order moves to completed orders and is counted in the reports |
+
+`POST /orders/{order_id}/delivery/driver` does the first three steps in one go: it creates the delivery if needed, assigns the first available driver and confirms them.
+
+### Drivers
+A driver is any active account registered with the **Delivery** role, and the driver's id is their account id. There is no separate drivers file: `data/deliveries.json` records which driver has which order.
+
+- **Available driver:** an active delivery account with no unfinished delivery. A driver has at most one unfinished delivery at a time.
+- **Restaurant (Orders page):** a ready order shows **Assign Driver**, which picks the available driver with the lowest account id (409 if none is free). Then **Send Out for Delivery** moves it out for delivery.
+- **Driver (driver page, `driver/driver.html`):** shows the current order (pick-up restaurant, delivery address, items, total), or "no current delivery". Once the order is out for delivery, **Mark as Delivered** sets it to received. The page checks again every 30 seconds.
+- **Customer (order history and order details):** each order shows its driver's name and user number (account id) once one is assigned.
+- **Sign-in:** customers land on the customer page, restaurant accounts on the restaurant page, and delivery accounts on the driver page.
+
+| Code | `POST /orders/{order_id}/delivery/driver`          | `GET /deliveries/me/current` | `POST /deliveries/{delivery_id}/complete` |
+|------|----------------------------------------------------|------------------------------|-------------------------------------------|
+| 200  | Driver assigned and confirmed                      | Current delivery, or null    | Delivered, order is received              |
+| 401  | Not signed in                                      | Not signed in                | Not signed in                             |
+| 403  | Not the restaurant owner                           | Not a delivery account       | Not the delivery's driver or restaurant owner |
+| 404  | Order not found                                    |                              | Delivery not found                        |
+| 409  | Order not ready, already has a driver, or no driver is available | | Delivery is not out for delivery |
 
 
 ### Interactive docs

@@ -1,5 +1,25 @@
 const APP_PAGE = "../customer/customer.html";
 
+// where each kind of account lands after signing in
+const ROLE_PAGES = {
+    customer: "../customer/customer.html",
+    restaurant: "../restaurant/restaurant.html",
+    delivery: "../driver/driver.html",
+};
+
+async function pageForSignedInUser() {
+    try {
+        const response = await apiFetch("/auth/me");
+        if (response.ok) {
+            const user = await response.json();
+            return ROLE_PAGES[user.role] || APP_PAGE;
+        }
+    } catch (error) {
+        console.error(error);
+    }
+    return APP_PAGE;
+}
+
 const form = document.getElementById("login-form");
 const submitButton = document.getElementById("submit-button");
 const formError = document.getElementById("form-error");
@@ -57,7 +77,7 @@ form.addEventListener("submit", async function (event) {
         if (response.status === 200) {
             const data = await response.json();
             setToken(data.access_token);
-            window.location.href = APP_PAGE;
+            window.location.href = await pageForSignedInUser();
             return;
         }
 

@@ -8,7 +8,6 @@ from app.repositories import (
     cart_repo,
     customer_repository,
     delivery_repo,
-    driver_repo,
     order_repo,
     restaurant_repository,
 )
@@ -37,12 +36,6 @@ def files(tmp_path, monkeypatch):
         monkeypatch.setattr(order_repo, attr, str(path))
         paths[attr] = path
 
-    drivers = tmp_path / "drivers.json"
-    drivers.write_text(
-        json.dumps([{"id": 1, "name": "Vassi", "phone_number": "100-000-0000"}]),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(driver_repo, "filep", str(drivers))
     monkeypatch.setenv(
         "JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256"
     )
@@ -71,7 +64,9 @@ def register_and_sign_in(name, email, role):
 
 
 def test_customer_to_received_order_and_report(files):
-    #Customer and restaurant owner sign up and sign in
+    #Driver, customer and restaurant owner sign up and sign in. The driver is account 1
+    driver_id, driver = register_and_sign_in("Vassi", "vassi@gmail.com", "delivery")
+    assert driver_id == 1
     customer_id, customer = register_and_sign_in(
         "Cal Customer", "cal@gmail.com", "customer"
     )

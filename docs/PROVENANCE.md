@@ -497,3 +497,24 @@ Entry 45
 - Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
   a second run to ensure to errors exist.
 - PR: #319
+
+Entry 46
+- Student: Rayan Cooper
+- Artifact: frontEnd\driver\driver.html, frontEnd\driver\driver.js, tests\conftest.py, tests\test_driver_flow.py
+- Label: AI-Generated
+- AI tool: Claude Opus 5.5
+- Purpose: Requested for it to generate suitable tests and check over all the code modified/created as extra security measure
+- Validation: Ran all tests to ensure passing, read over each and ensured they did as required, alongside prompting Claude for a
+  a second run to ensure to errors exist.
+- PR: #325
+
+Entry 47
+- Student: Rayan Cooper
+- Artifact: frontEnd\shared\format.js, frontEnd\orders\order-management.js, frontEnd\orders\order-history.js, 
+  frontEnd\orders\order-details.js, frontEnd\orders\order-details.html, frontEnd\driver\driver.js, frontEnd\driver\driver.html
+- Label: AI-Assisted
+- AI tool: Claude Opus 5.5
+- Purpose: To create the front end in HTML and JavaScript in a well ordered and sorted method. Made multiple changes based on how
+  the end result should look/come out
+- Validation: Went through the front and back end to ensure that everything works as expected and required. Signed in through multiple accounts and created some to ensure safety.
+- PR: #325

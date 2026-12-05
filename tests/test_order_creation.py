@@ -99,8 +99,8 @@ def test_created_order_can_be_retrieved_by_id_and_in_history(setup):
     history = client.get(orders_url(setup.alice.id), headers=auth(setup.alice.id))
 
     assert details.status_code == 200
-    assert details.json() == created
-    assert history.json() == [created]
+    assert details.json() == {**created, "delivery": None}
+    assert history.json() == [{**created, "delivery": None}]
 
 
 # Snapshot
@@ -131,7 +131,7 @@ def test_price_change_after_checkout_uses_current_price_then_never_changes(setup
     restaurant_services.update_restaurant(setup.restaurant_id, name="Renamed")
     customer_repository.update_customer_address(setup.alice.id, "9 New St")
 
-    assert client.get(orders_url(setup.alice.id, order["id"]), headers=auth(setup.alice.id)).json() == order
+    assert client.get(orders_url(setup.alice.id, order["id"]), headers=auth(setup.alice.id)).json() == {**order, "delivery": None}
 
 
 # Cart clearing and failed saves
